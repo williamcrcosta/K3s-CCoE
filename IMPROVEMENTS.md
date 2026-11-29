@@ -155,7 +155,8 @@ resources:
 - **Bump `ubuntu-7.0.30 → 7.0.32`** (LTS): fixes de `history.get`, `nodata()`, crashes de managers no shutdown. DB no mesmo PG externo (`dbversion 07000000/07000030`, sem patch de schema).
 - **Template `Proxmox VE by HTTP`**: `diskread/diskwrite` ausentes na API pra VM stopped → spam de "Preprocessing failed". Fix aplicado via UI: "Custom on fail → Set value to 0" no step JSONPath dos item prototypes `qemu` e `lxc` (diskread/diskwrite). Propagou pros itens descobertos em ~1 ciclo de LLD.
 - **Templates `Kubernetes cluster state by HTTP`** (hosts `k8s-rke2`, `k8s-rke2-nodes`): faltava `{$KUBE.API.TOKEN}` + `{$KUBE.STATE.ENDPOINT.NAME}`. Criado SA `zabbix-monitor` (role `view` + ClusterRole p/ nodes/pv/storageclasses — versionado em `infra/zabbix/zabbix-monitor-rbac.yaml`; **secret do token é manual** — selfHeal apagaria `.data`). Macros corrigidas via DB direto (paste na UI truncou o JWT de 917 chars).
-- **Pendente:** `srvawx01` (192.168.50.3) segue com o template linkado sem token — deslinkar na UI se não for monitorado como cluster próprio.
+- **Atualização 2026-11-28:** `k8s-rke2` e `k8s-rke2-nodes` foram desativados por estarem duplicando telemetria (`~6,8M linhas/dia`, ~80% da escrita do Zabbix). Histórico do `k8s-rke2-nodes` foi zerado; do `k8s-rke2` ficou só 2026-11-28; DB `zabbix` compactado de ~24–25,8 GB para **4.774 MB**. Ver `docs/incidentes/2026-11-28-zabbix-postgres-bloat.md`.
+- **Resolvido 2026-11-28:** `srvawx01` (192.168.50.3) teve `Kubernetes cluster state by HTTP` deslinkado via UI (`Unlink and clear`); a VM Ansible ficou somente com `Linux by Zabbix agent active` e escrita mínima (~1.440 linhas/dia).
 
 ---
 

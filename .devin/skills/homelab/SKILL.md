@@ -107,7 +107,7 @@ kubectl get nodes.longhorn.io -n longhorn-system -o yaml   # scheduling/disks
 - **PG sem backup** (item 4 IMPROVEMENTS aberto) — grafana/zabbix só existem no pgdb
 - **etcd snapshots só no disco do CP** (cron 12h ok) — sem cópia off-site; se disco do CP morrer, snapshots morrem junto
 - Template `Proxmox VE by HTTP` (host `pve`): `diskread/diskwrite` ausentes na API pra VM stopped → spam de erro; fix = "Custom on fail" nos item prototypes
-- Template `Kubernetes cluster state by HTTP` (hosts `k8s-rke2`, `k8s-rke2-nodes`, `srvawx01`): falta macro `{$KUBE.API.TOKEN}` → erros `api_token`
+- Template `Kubernetes cluster state by HTTP`: `k8s-rke2` e `k8s-rke2-nodes` desativados em 2026-11-28 por duplicar telemetria e inflar o PostgreSQL; histórico removido e DB compactado — ver `docs/incidentes/2026-11-28-zabbix-postgres-bloat.md`. `srvawx01` também teve o template deslinkado em 2026-11-28 (VM Ansible; ficou só `Linux by Zabbix agent active`)
 - Upgrade pendente: kube-prometheus-stack 91.4.1 → 92.x; RKE2 v1.35 (minor mais velho suportado) → v1.36/37
 - Upgrades de plataforma concluídos 2026-09-20: Longhorn 1.12.1, cert-manager 1.21.2, kube-prometheus-stack 91.4.1, ArgoCD v3.5.3 (self-managed via `infra/argocd/kustomization.yaml` — upgrade = bump da tag do install.yaml remoto); Zabbix → 7.0.32 em 2026-10-24
 - TLS no PG: em standby — `Certificate pgdb-tls` já emitido via LE; pendente decidir distribuição pro pgdb (ver item 6 do IMPROVEMENTS.md: pull via API k8s vs ca-server/step-ca no Proxmox)
