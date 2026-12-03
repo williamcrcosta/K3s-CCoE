@@ -1371,6 +1371,54 @@ kubectl get pod <pod>-0 -n <ns> -w
 
 ---
 
+## Cenario 17 - Vault sealed apos restart do pod / perda do vault-init.json
+
+### Contexto
+
+Vault `hashicorp/vault:2.0.4` (chart 0.34.1, Application `apps/vault.yaml`), ns `vault`, storage raft no Longhorn (`pvc-8ded0ea1`, 10Gi), shamir 5 shares / threshold 3.
+
+### Sintomas
+
+- Pod `vault-0` `Running` mas `0/1` — **Vault re-sela a cada restart** (normal, e por design)
+- Application `vault` fica `Progressing` no ArgoCD
+
+### Diagnostico
+
+```bash
+kubectl exec -n vault vault-0 -- vault status   # Sealed: true
+```
+
+### Destravar (rotina, nao e desastre)
+
+```bash
+for i in 0 1 2; do
+  kubectl exec -n vault vault-0 -- vault operator unseal \
+    "$(jq -r ".unseal_keys_b64[$i]" /root/vault-init.json)"
+done
+```
+
+### Desastre real: perda do vault-init.json
+
+O arquivo `/root/vault-init.json` (unseal keys + root_token + recovery keys) e **o unico caminho** para abrir o Vault — sem ele, o conteudo do cofre e irrecuperavel mesmo com o volume raft intacto.
+
+**Backup:** SealedSecret `infra/vault/vault-init-sealed.yaml` no git (vira Secret `vault-init` no ns `vault`; validado descriptografando em 2026-12-02).
+
+**Recuperar o arquivo:**
+
+```bash
+kubectl get secret vault-init -n vault \
+  -o jsonpath='{.data.vault-init\.json}' | base64 -d > /root/vault-init.json
+```
+
+**Atencao:** o SealedSecret so descriptografa com a chave privada do controller `sealed-secrets` (vive no etcd). Em perda total do cluster, restaurar o etcd-snapshot **antes** — dai o Secret volta a abrir. Sem etcd-snapshot, o blob no git e inutil.
+
+### Licao
+
+- Secret de bootstrap (init/unseal) precisa de backup **criptografado** desde o dia 1 — plaintext em `/root` e ponto unico de falha
+- SealedSecret cobre perda de disco/arquivo, mas **nao** perda do cluster inteiro — depende do etcd-snapshot
+
+---
+
 ## Rotina de backup etcd-snapshots (Proxmox)
 
 **Contexto (2026-10-17):** snapshots do etcd so existiam no disco do CP — se o disco morresse, perdia cluster + backup. Agora ha copia diaria no storage de backup do Proxmox.
