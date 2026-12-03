@@ -260,6 +260,20 @@ Levantamento 2026-11-10 — alertas permanentes que não indicam problema real:
 
 ---
 
+### 22. Relay SMTP do pve p/ notificações — backlog (análise feita 2026-12-02)
+
+**Ideia:** usar o Postfix do pve como smarthost da LAN p/ emails de notificação do cluster e serviços.
+
+**Análise:** Postfix ativo e funcional — relaya via Gmail (`smtp.gmail.com:587` + SASL + TLS, queue vazia). Hoje `inet_interfaces = loopback-only` (só aceita localhost). Liberação = `postconf -e "inet_interfaces = all" "mynetworks = 127.0.0.0/8 192.168.50.0/24"` + reload → SMTP sem auth pra `192.168.50.250:25` por IP.
+
+**Consumidores possíveis:** Alertmanager (receiver email p/ critical, complementando Telegram), Zabbix (media type), vzdump/smartd do pve, scripts/crons (backup de chaves, futuro pg_dump), pfSense, ArgoCD Notifications.
+
+**Ressalvas:** `From` precisa ser a conta Gmail autenticada; limite ~500 emails/dia (folga de sobra); credencial fica só no pve.
+
+**Status:** backlog p/ análise — não aprovado ainda.
+
+---
+
 ## Prioridade Recomendada
 
 | Ordem | Item | Esforço | Benefício |
