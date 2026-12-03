@@ -11,8 +11,8 @@ Use este contexto para qualquer tarefa neste repo (`/root/K3s-CCoE`) ou no clust
 
 | Componente | Hostname | IP | Papel | Notas |
 |---|---|---|---|---|
-| Control plane | `rke2-cp-01` | 192.168.50.20 | etcd + apiserver + scheduler | VMID Proxmox 500, ~8.5Gi RAM, disco 50G (~69% usado) |
-| Worker | `rke2-worker-01` | 192.168.50.21 | workloads | VMID 501, disco SO 50G (**~84% usado — vigiar**) + **disco dedicado Longhorn 100G (sdb, UUID `d74be7e2-b99e-4899-a2a8-ea5cc040eab9`)** |
+| Control plane | `rke2-cp-01` | 192.168.50.20 | etcd + apiserver + scheduler | VMID Proxmox 500, ~8.5Gi RAM, disco 50G (**~79% usado** — containerd com ~25G de imagens; `crictl rmi --prune` ajuda) |
+| Worker | `rke2-worker-01` | 192.168.50.21 | workloads | VMID 501, disco SO 50G (~52% em 2026-12-02) + **disco dedicado Longhorn 100G (sdb, UUID `d74be7e2-b99e-4899-a2a8-ea5cc040eab9`)** |
 | PostgreSQL | `rke2-pgdb` | 192.168.50.30 | PG 16 compartilhado | sem SSH a partir do CP — SQL via pod efêmero `postgres:16` no ns do app (ver seção Bancos) |
 | Proxmox host | `pve` | 192.168.50.250 | hypervisor + NFS backup | PVE **9.2.20**; exporta `/var/lib/vz/longhorn-backup` via NFS |
 
@@ -70,7 +70,7 @@ As 5 storages `backup-*` do PVE são CIFS no **desktop Windows** (192.168.50.9, 
 
 - Sem SSH do CP pro pgdb — consulte via pod efêmero com credencial do secret do app:
   `kubectl run -n zabbix tmp-psql --rm -i --image=postgres:16 --restart=Never --env="PGPASSWORD=$(kubectl get secret -n zabbix zabbix-db-access -o jsonpath='{.data.password}' | base64 -d)" -- psql -h 192.168.50.30 -U zabbix -d zabbix -c "SQL"`
-- Databases: `grafana`, `zabbix`, `keycloak` (reservado); `zabbix8` removido (PoC desfeito 2026-09-20 — DB e pg_hba já limpos)
+- Databases: `grafana`, `zabbix`, `keycloak` (reservado), `solar_monitoring`, `lg_thinq`; `zabbix8` removido (PoC desfeito 2026-09-20 — DB e pg_hba já limpos)
 - DB `zabbix`: dbversion `07000000/07000030` (limpo, sem drift — apto p/ upgrade major futuro)
 - DB `grafana` tinha drift de schema (criado por restore externo): sequences e tipos de `*_migration_log` corrigidos no upgrade p/ Grafana 13.2.2 — ver Cenário 14 do `DISASTER_RECOVERY.md` antes de futuros upgrades major
 - `pg_hba.conf`: regras por user/db `host <db> <user> 192.168.50.0/24 scram-sha-256` — **novo user precisa de linha nova + `SELECT pg_reload_conf()`**
@@ -80,7 +80,7 @@ As 5 storages `backup-*` do PVE são CIFS no **desktop Windows** (192.168.50.9, 
 ## Vault (ns `vault`)
 
 - `hashicorp/vault:2.0.4`, storage raft, shamir 5 shares / threshold 3
-- **Re-sela a cada restart do pod** — fica `Running` mas `0/1` e o Application mostra `Progressing`
+- **Auto-unseal**: CronJob `vault-unseal` (5min) destrava via Secret `vault-unseal-keys` — re-selar a cada restart deixou de ser toil manual
 - Deselar (nunca printar keys): `for i in 0 1 2; do kubectl exec -n vault vault-0 -- vault operator unseal "$(jq -r ".unseal_keys_b64[$i]" /root/vault-init.json)"; done`
 - `vault-init.json` (unseal keys; root_token **revogado** 2026-11-17 — ver `docs/vault.md`) em `/root` no CP **+ backup SealedSecret** `infra/vault/vault-init-sealed.yaml` (vira Secret `vault-init` no ns `vault`). Recuperar: `kubectl get secret vault-init -n vault -o jsonpath='{.data.vault-init\.json}' | base64 -d > vault-init.json`
 - **Chaves do sealed-secrets** (rotacionam ~30d; **todas** são necessárias p/ SealedSecrets antigos): backup semanal p/ NFS `/mnt/longhorn-backup/sealed-secrets-keys/sealed-secrets-keys.yaml` via `/root/bin/sealed-secrets-key-backup.sh` + `/etc/cron.d/sealed-secrets-key-backup`. Restore em cluster novo: `kubectl apply -f` das chaves + `rollout restart deploy/sealed-secrets-controller -n kube-system`
@@ -88,7 +88,7 @@ As 5 storages `backup-*` do PVE são CIFS no **desktop Windows** (192.168.50.9, 
 ## DNS / acesso externo
 
 - Domínio `wccosta.com.br` — rewrites manuais no AdGuard (novo host precisa de registro lá)
-- NodePorts ativos: 30082 (zabbix7)
+- NodePorts ativos: 30082 (zabbix web), 30051 (zabbix trapper), 30591/30309 (argocd)
 - TLS via cert-manager (`wccosta-tls`/`wcrpc-tls`)
 
 ## Regras de segurança / operação
@@ -116,7 +116,7 @@ kubectl get nodes.longhorn.io -n longhorn-system -o yaml   # scheduling/disks
 ## Pendências conhecidas (roadmap em IMPROVEMENTS.md)
 
 - Resource limits: restam 12 containers sem requests/limits (fora kube-system) — LimitRange mitigou os 65/75 originais
-- **PG sem backup** (item 4 IMPROVEMENTS aberto) — grafana/zabbix só existem no pgdb
+- PG: backup **via vzdump do PVE** (crash-consistent, restore = VM inteira — item 4 IMPROVEMENTS ✅ 2026-10-24). Sem restore cirúrgico por-DB (opcional: CronJob pg_dump)
 - **etcd snapshots só no disco do CP** (cron 12h ok) — sem cópia off-site; se disco do CP morrer, snapshots morrem junto
 - Template `Proxmox VE by HTTP` (host `pve`): `diskread/diskwrite` ausentes na API pra VM stopped → spam de erro; fix = "Custom on fail" nos item prototypes
 - Template `Kubernetes cluster state by HTTP`: `k8s-rke2` e `k8s-rke2-nodes` desativados em 2026-11-28 por duplicar telemetria e inflar o PostgreSQL; histórico removido e DB compactado — ver `docs/incidentes/2026-11-28-zabbix-postgres-bloat.md`. `srvawx01` também teve o template deslinkado em 2026-11-28 (VM Ansible; ficou só `Linux by Zabbix agent active`)
@@ -125,8 +125,8 @@ kubectl get nodes.longhorn.io -n longhorn-system -o yaml   # scheduling/disks
 - TLS no PG: em standby — `Certificate pgdb-tls` já emitido via LE; pendente decidir distribuição pro pgdb (ver item 6 do IMPROVEMENTS.md: pull via API k8s vs ca-server/step-ca no Proxmox)
 - Tags flutuantes menores: `postgres:16` (cronjob nodesclean), `busybox`, `lg-thinq-exporter:main`
 - `infra/sealed-secrets/application.yaml` aponta pra repo Helm morto; `infra/zabbix/values.yaml` não entra no kustomization (valores efetivos são inline da Application); secrets Grafana duplicados em `infra/monitoring/` e `infra/monitoring-secrets/`
-- Alertas cosméticos p/ silenciar (item 19 IMPROVEMENTS): `KubeProxyDown` (critical, falso positivo — RKE2 não expõe kube-proxy), `KubeDaemonSetMisScheduled`/`RolloutStuck` (CP tainted, by design), `NodeClockNotSynchronising` (flap; offset 0.0s em 2026-11-10)
-- Discos: `local` do pve **81%**; worker ~84% recorrente; CP 69%
+- Alertas cosméticos **silenciados 2026-12-02** via `defaultRules.disabled` no values do monitoring: `KubeProxyDown`, `KubeDaemonSetMisScheduled`, `KubeDaemonSetRolloutStuck`, `NodeClockNotSynchronising`, `CPUThrottlingHigh`, `KubeMemoryOvercommit`
+- Discos: `local` do pve **90.5%** ⚠️ (prioridade); CP 79%; worker root 52%; Longhorn sdb 41%
 - kube-prometheus-stack 91.4.1→92.x: **upgrade planejado p/ 2026-11-10/11**
 
 ## Docs do repo

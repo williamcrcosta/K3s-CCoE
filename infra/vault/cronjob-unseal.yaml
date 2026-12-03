@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vault-unseal
+  namespace: vault
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 120
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: unseal
+              image: hashicorp/vault:2.0.4
+              env:
+                - name: VAULT_ADDR
+                  value: "http://vault.vault.svc:8200"
+                - name: UNSEAL_KEY_1
+                  valueFrom:
+                    secretKeyRef: { name: vault-unseal-keys, key: unseal-key-1 }
+                - name: UNSEAL_KEY_2
+                  valueFrom:
+                    secretKeyRef: { name: vault-unseal-keys, key: unseal-key-2 }
+                - name: UNSEAL_KEY_3
+                  valueFrom:
+                    secretKeyRef: { name: vault-unseal-keys, key: unseal-key-3 }
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  if vault status >/dev/null 2>&1; then
+                    echo "vault unsealed, nothing to do"
+                  else
+                    for k in "$UNSEAL_KEY_1" "$UNSEAL_KEY_2" "$UNSEAL_KEY_3"; do
+                      vault operator unseal "$k" >/dev/null 2>&1 || true
+                    done
+                    vault status | grep -E "Sealed|Initialized" || true
+                  fi

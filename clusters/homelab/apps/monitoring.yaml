@@ -221,6 +221,12 @@ spec:
         defaultRules:
           disabled:
             KubeCPUOvercommit: true
+            KubeMemoryOvercommit: true
+            KubeProxyDown: true          # RKE2 nao expoe kube-proxy (falso positivo)
+            CPUThrottlingHigh: true
+            NodeClockNotSynchronising: true  # flap; offset real 0.0s
+            KubeDaemonSetMisScheduled: true  # CP tainted, by design
+            KubeDaemonSetRolloutStuck: true  # idem
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring

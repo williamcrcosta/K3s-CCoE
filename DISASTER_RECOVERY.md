@@ -1390,6 +1390,9 @@ kubectl exec -n vault vault-0 -- vault status   # Sealed: true
 
 ### Destravar (rotina, nao e desastre)
 
+Desde 2026-12-02 existe **auto-unseal**: CronJob `vault-unseal` (5min) usa as
+keys do Secret `vault-unseal-keys`. O manual abaixo e fallback:
+
 ```bash
 for i in 0 1 2; do
   kubectl exec -n vault vault-0 -- vault operator unseal \

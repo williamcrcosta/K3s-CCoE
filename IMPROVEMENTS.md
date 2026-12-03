@@ -219,13 +219,15 @@ resources:
 
 **Cobertura real pendente:** WoL do pve→desktop ~17:50 (`apt install wakeonlan` + cron) garante share disponível na janela 18–21h. Alternativa de hardware: PBS em mini-PC/NAS 24/7 (mantém backup off-host — melhor que disco local no pve).
 
-### 19. Alertas cosméticos para silenciar — Risco Baixo
+### 19. Alertas cosméticos para silenciar — ✅ Resolvido (2026-12-02)
 
 Levantamento 2026-11-10 — alertas permanentes que não indicam problema real:
 
 - `KubeProxyDown` (critical): RKE2 não expõe métricas do kube-proxy (static pod em localhost) — falso positivo permanente; dashboard `Kubernetes / Proxy` fica sempre vazio pela mesma razão
 - `KubeDaemonSetMisScheduled` + `KubeDaemonSetRolloutStuck` (8x): DaemonSets não agendam no CP tainted (NoSchedule) — by design
 - `NodeClockNotSynchronising` (2x): flap intermitente nos 2 nodes — offset medido 0.0s em 2026-11-10; conferir `chronyc sources` se recorrente
+
+**Aplicado:** todos desativados via `defaultRules.disabled` em `apps/monitoring.yaml` (+`CPUThrottlingHigh`, `KubeMemoryOvercommit`)
 - Datasource **Loki removido** (2026-11-10, commits `4e793d4`/`f1be0c2`): app desativado em a3c3f72 mas datasource continuava provisionado e quebrado; `infra/monitoring-dashboards/grafana-datasource-delete-loki.yaml` (deleteDatasources) garante remoção do banco do Grafana
 
 ---

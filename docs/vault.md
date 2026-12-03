@@ -133,9 +133,10 @@ spec:
 
 ## Operação / gotchas
 
-- **Reboot do worker ou restart do pod = Vault sealed** → unseal manual (UI ou CLI).
-  Secrets já sincronizados pelo ESO continuam válidos; `ExternalSecret` novos/
-  refresh falham enquanto sealed.
+- **Auto-unseal desde 2026-12-02:** CronJob `vault-unseal` (a cada 5min,
+  `infra/vault/cronjob-unseal.yaml`) destrava com as keys do Secret
+  `vault-unseal-keys` (SealedSecret `infra/vault/vault-unseal-keys-sealed.yaml`).
+  Unseal manual (UI/CLI) segue como fallback.
 - **Raft está no PVC Longhorn** → coberto pelo `recurringJob daily-backup` (NFS
   do Proxmox). Restore de DR = restaurar o volume + unseal com as mesmas keys.
 - `vault-0` fica `0/1 Running` enquanto sealed — probes do chart dependem de
