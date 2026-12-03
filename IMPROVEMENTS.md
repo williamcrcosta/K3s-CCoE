@@ -26,7 +26,7 @@ rke2-pgdb (192.168.50.30) — PostgreSQL 16
 
 > **Versões verificadas em 2026-10-24** (análise completa do cluster). Zabbix em `7.0.32` LTS, chart `7.1.0` (ambos latest). Longhorn, cert-manager e ArgoCD atualizados. Pendente: kube-prometheus-stack `91.4.1 → 92.x`, RKE2 `v1.35 → v1.36+`.
 
-### 1. Resource Limits nos Deployments — Risco Baixo — ⏳ Parcial
+### 1. Resource Limits nos Deployments — ✅ Resolvido (auditoria 2026-12-02: 0 containers sem limits)
 
 **Problema:** 65 de 75 containers sem `limits`/`requests` (2026-09-17) → 12 containers (2026-10-24) → **restam 2** (`cert-controller` e `webhook` do ESO, resolvidos nos values do app em 2026-11-17). LimitRange em `infra/limitranges` cobriu a maioria.
 
@@ -180,11 +180,11 @@ resources:
 
 ---
 
-### 15. etcd snapshots off-site — Risco Baixo
+### 15. etcd snapshots off-site — ✅ Resolvido (verificado 2026-12-02)
 
 **Problema:** snapshots automáticos (cron 12h) ficam só em `/var/lib/rancher/rke2/server/db/snapshots` no CP — se o disco do CP morrer, os snapshots morrem junto.
 
-**Ação:** cron local de `rsync`/`cp` dos snapshots pro NFS do Proxmox, ou rotina `rke2 etcd-snapshot save` + copy.
+**Resolvido:** rotina `/root/bin/etcd-snapshot-backup.sh` no **pve** puxa via scp pra `/var/lib/vz/longhorn-backup/etcd-snapshots/` (30 mais recentes, cron `30 13 * * *`) — ver seção "Rotina de backup etcd-snapshots" no DISASTER_RECOVERY. Verificado copiando hoje.
 
 ---
 
@@ -240,9 +240,23 @@ Levantamento 2026-11-10 — alertas permanentes que não indicam problema real:
 
 **Pendente:**
 
-- **Backup do `vault-init.json` fora do CP** — mesmo risco dos etcd snapshots (ponto único no disco do CP)
+- ~~Backup do `vault-init.json` fora do CP~~ ✅ 2026-12-02 — SealedSecret `infra/vault/vault-init-sealed.yaml` (ver `docs/vault.md` + DR Cenário 17)
+- ~~Chaves do sealed-secrets fora do cluster~~ ✅ 2026-12-02 — export semanal p/ NFS via `scripts/sealed-secrets-key-backup.sh` + cron
+- **Janela de updates de OS** (levantado 2026-12-02): pgdb **206 pacotes**, CP 35 (kernel+openssh), worker 31, pve 139 — runbook `docs/atualizacao-os-rke2.md` (pgdb → worker → CP; **pve = janela separada, derruba tudo**)
+- **`/root` do CP — resíduos p/ decisão**: `wccosta-*.pem` (privkey — confirmar se pve/AdGuard ainda usa), `cifs-creds` órfão, `zabbix-pvc-backup.tar.gz`, `deye-solar-v2.json` (dup do repo), `observability-discovery/`, `anaconda-ks.cfg`, `kubeseal.tar.gz`
+- Worker `/mnt/longhorn-backup`: mount NFS do host — remontado 2026-12-02; serve p/ futuro `pg_dump` hostPath (item 4)
 - Habilitar `kv-v2` + auth `kubernetes` + `ClusterSecretStore` p/ ESO quando for migrar secrets (passo-a-passo em `docs/vault.md`)
 - Opções futuras: secrets engine `database` no rke2-pgdb (creds dinâmicas), PKI interno, `telemetry` + ServiceMonitor
+
+---
+
+### 21. Janela de atualização de OS nas VMs — Risco Médio
+
+**Levantamento 2026-12-02:** pgdb **206 pacotes pendentes** (73d uptime), CP 35 (kernel `5.14.0-741.28.1` + openssh — reboot obrigatório), worker 31. pve tem 139 próprios (janela separada — reboot do hypervisor derruba o lab inteiro).
+
+**Ordem segura:** pgdb → worker → CP por último (runbook completo em `docs/atualizacao-os-rke2.md`). Pré-requisitos: Longhorn healthy, vzdump/snapshot das VMs, `etcd-snapshot` manual. Vault re-sela no reboot — **auto-unseal (CronJob) cobre desde 2026-12-02**.
+
+**Benefício:** kernel patches + fecha o ciclo de reboot pendente desde o kernel -741 (instalado 2026-11-21, boot atual).
 
 ---
 
@@ -267,3 +281,8 @@ Levantamento 2026-11-10 — alertas permanentes que não indicam problema real:
 | 15 | etcd snapshots off-site | 30min | DR do CP |
 | 16 | Upgrades kube-prom 92.x + RKE2 1.36 | 3h | Suporte |
 | 17 | Hygiene do repo | 1h | Manutenibilidade |
+| **18** | **Janela updates OS** (item 21 — pgdb 206 pacotes!) | ~2h | Kernel/segurança |
+| 19 | WoL pve→desktop ~17:50 (item 18) | 30min | Fecha lacuna backup noturna |
+| 20 | Limpeza `/root` do CP | 30min | Hygiene/segurança |
+| ~~21~~ | ~~vault-init + sealed-keys backup~~ ✅ | ~~1h~~ | ~~DR do Vault~~ |
+| ~~22~~ | ~~pve `/` 91%~~ ✅ LV dedicado | ~~1h~~ | ~~49% + estrutura~~ |
