@@ -1399,7 +1399,7 @@ done
 
 ### Desastre real: perda do vault-init.json
 
-O arquivo `/root/vault-init.json` (unseal keys + root_token + recovery keys) e **o unico caminho** para abrir o Vault — sem ele, o conteudo do cofre e irrecuperavel mesmo com o volume raft intacto.
+O arquivo `/root/vault-init.json` (unseal keys; root_token **revogado** em 2026-11-17, recovery keys) e **o unico caminho** para abrir o Vault — sem ele, o conteudo do cofre e irrecuperavel mesmo com o volume raft intacto. Detalhes do bootstrap: `docs/vault.md`.
 
 **Backup:** SealedSecret `infra/vault/vault-init-sealed.yaml` no git (vira Secret `vault-init` no ns `vault`; validado descriptografando em 2026-12-02).
 

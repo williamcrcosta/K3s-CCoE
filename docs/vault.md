@@ -31,9 +31,18 @@ $K exec -n vault vault-0 -- vault operator init \
   -key-shares=5 -key-threshold=3 -format=json > /root/vault-init.json
 ```
 
-**Guardar `vault-init.json` FORA do cluster** (keepass/cofre + cópia fora do CP —
-o disco do CP já é ponto único de falha dos etcd snapshots). Contém as 5 unseal
-keys e o root token. Apagar do CP depois de respaldado.
+**Backup do `vault-init.json`:** resolvido em 2026-12-02 via SealedSecret
+`infra/vault/vault-init-sealed.yaml` (vira Secret `vault-init` no ns `vault`).
+Contém as 5 unseal keys e o root token **(root token revogado em 2026-11-17 —
+o arquivo serve só pras unseal keys)**. Recuperar:
+
+```bash
+kubectl get secret vault-init -n vault \
+  -o jsonpath='{.data.vault-init\.json}' | base64 -d > /root/vault-init.json
+```
+
+Ver `DISASTER_RECOVERY.md` Cenário 17 para DR completo (inclui backup das
+chaves do sealed-secrets no NFS do pve).
 
 ## 2. Unseal
 

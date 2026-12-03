@@ -47,7 +47,7 @@ Execuções nesta sessão rodam **no CP** (root). ~~Worker acessível via `ssh r
 | sealed-secrets | `kube-system` | chart 2.18.5 | SealedSecrets para credenciais (kubeseal local); repo bitnami-labs **morto** |
 | kubernetes-dashboard | `kubernetes-dashboard` | — | |
 | vault | `vault` | img 2.0.4 | raft + shamir 5/3 — **re-sela a cada restart** (ver seção Vault); PVC `pvc-8ded0ea1` 10Gi |
-| external-secrets | `external-secrets` | v0.20.4 | operator + cert-controller + webhook |
+| external-secrets | `external-secrets` | v0.20.4 | operator rodando **sem SecretStores ainda** — integração Vault→ESO pendente (ver `docs/vault.md`) |
 | deye-exporter | `monitoring` | sha-557afc1 | exportador solar Deye (ghcr.io/williamcrcosta) |
 | lg-thinq-exporter | `monitoring` | tag `main` | 4 deployments: principal, quarto-bebe, sala, suite |
 
@@ -82,7 +82,7 @@ As 5 storages `backup-*` do PVE são CIFS no **desktop Windows** (192.168.50.9, 
 - `hashicorp/vault:2.0.4`, storage raft, shamir 5 shares / threshold 3
 - **Re-sela a cada restart do pod** — fica `Running` mas `0/1` e o Application mostra `Progressing`
 - Deselar (nunca printar keys): `for i in 0 1 2; do kubectl exec -n vault vault-0 -- vault operator unseal "$(jq -r ".unseal_keys_b64[$i]" /root/vault-init.json)"; done`
-- `vault-init.json` (unseal keys + root_token) em `/root` no CP **+ backup SealedSecret** `infra/vault/vault-init-sealed.yaml` (vira Secret `vault-init` no ns `vault`). Recuperar: `kubectl get secret vault-init -n vault -o jsonpath='{.data.vault-init\.json}' | base64 -d > vault-init.json`
+- `vault-init.json` (unseal keys; root_token **revogado** 2026-11-17 — ver `docs/vault.md`) em `/root` no CP **+ backup SealedSecret** `infra/vault/vault-init-sealed.yaml` (vira Secret `vault-init` no ns `vault`). Recuperar: `kubectl get secret vault-init -n vault -o jsonpath='{.data.vault-init\.json}' | base64 -d > vault-init.json`
 - **Chaves do sealed-secrets** (rotacionam ~30d; **todas** são necessárias p/ SealedSecrets antigos): backup semanal p/ NFS `/mnt/longhorn-backup/sealed-secrets-keys/sealed-secrets-keys.yaml` via `/root/bin/sealed-secrets-key-backup.sh` + `/etc/cron.d/sealed-secrets-key-backup`. Restore em cluster novo: `kubectl apply -f` das chaves + `rollout restart deploy/sealed-secrets-controller -n kube-system`
 
 ## DNS / acesso externo
