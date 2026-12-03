@@ -82,7 +82,7 @@ As 5 storages `backup-*` do PVE são CIFS no **desktop Windows** (192.168.50.9, 
 - `hashicorp/vault:2.0.4`, storage raft, shamir 5 shares / threshold 3
 - **Re-sela a cada restart do pod** — fica `Running` mas `0/1` e o Application mostra `Progressing`
 - Deselar (nunca printar keys): `for i in 0 1 2; do kubectl exec -n vault vault-0 -- vault operator unseal "$(jq -r ".unseal_keys_b64[$i]" /root/vault-init.json)"; done`
-- `vault-init.json` (unseal keys + root_token) vive **só em `/root` no CP** — mesma exposição dos etcd snapshots: se o disco do CP morrer, perde-se tudo
+- `vault-init.json` (unseal keys + root_token) em `/root` no CP **+ backup SealedSecret** `infra/vault/vault-init-sealed.yaml` (vira Secret `vault-init` no ns `vault`). Recuperar: `kubectl get secret vault-init -n vault -o jsonpath='{.data.vault-init\.json}' | base64 -d > vault-init.json`
 
 ## DNS / acesso externo
 
