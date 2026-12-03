@@ -16,7 +16,7 @@ Use este contexto para qualquer tarefa neste repo (`/root/K3s-CCoE`) ou no clust
 | PostgreSQL | `rke2-pgdb` | 192.168.50.30 | PG 16 compartilhado | sem SSH a partir do CP — SQL via pod efêmero `postgres:16` no ns do app (ver seção Bancos) |
 | Proxmox host | `pve` | 192.168.50.250 | hypervisor + NFS backup | PVE **9.2.20**; exporta `/var/lib/vz/longhorn-backup` via NFS |
 
-Versões atuais: RKE2 `v1.35.8+rke2r1`, Rocky Linux 9.8, kernel `5.14.0-687.49.1.el9_8`.
+Versões atuais: RKE2 `v1.35.10+rke2r1`, Rocky Linux 9.9, kernel `5.14.0-741.24.1.el9_9` (verificado 2026-12-02).
 
 ## Acesso ao cluster
 
@@ -46,6 +46,10 @@ Execuções nesta sessão rodam **no CP** (root). ~~Worker acessível via `ssh r
 | Zabbix 7 (prod) | `zabbix` | chart 7.1.0, img ubuntu-7.0.32 | NodePort **30082**, ingress `zabbix.wccosta.com.br`, PG externo; dbversion `07000000/07000030` |
 | sealed-secrets | `kube-system` | chart 2.18.5 | SealedSecrets para credenciais (kubeseal local); repo bitnami-labs **morto** |
 | kubernetes-dashboard | `kubernetes-dashboard` | — | |
+| vault | `vault` | img 2.0.4 | raft + shamir 5/3 — **re-sela a cada restart** (ver seção Vault); PVC `pvc-8ded0ea1` 10Gi |
+| external-secrets | `external-secrets` | v0.20.4 | operator + cert-controller + webhook |
+| deye-exporter | `monitoring` | sha-557afc1 | exportador solar Deye (ghcr.io/williamcrcosta) |
+| lg-thinq-exporter | `monitoring` | tag `main` | 4 deployments: principal, quarto-bebe, sala, suite |
 
 Apps com manifests prontos mas **desativados** (comentados em `clusters/homelab/kustomization.yaml`): `ollama` (ns `ollama`), `powerdns` + `technitium` (ns `dns`), `observability`, **`loki` + `alloy`** (desativados 2026-09 em `a3c3f72`; **datasource Loki removido do Grafana em 2026-11-10** — `4e793d4` + ConfigMap `grafana-datasource-delete-loki` com deleteDatasources em `f1be0c2`) — sources em `apps/` na raiz do repo. `clusters/homelab/apps/observability.yaml` e `clusters/homelab/apps/longhorn.yaml` são arquivos vazios (Longhorn é deployado via `infra/longhorn` no kustomization, não via Application).
 
@@ -54,7 +58,7 @@ Apps com manifests prontos mas **desativados** (comentados em `clusters/homelab/
 - `default-data-path`: `/var/lib/longhorn` → **no worker isto é o disco sdb de 100G montado via fstab por UUID + `nofail`** (nunca usar `/dev/sdX` — ver Cenário 13 do DISASTER_RECOVERY.md)
 - **CP tem scheduling DESATIVADO** (`allowScheduling=false`): disco de 50G não comporta réplica de 20Gi + reserva (settings: `storage-minimal-available-percentage=25`, `storage-reserved=30`, `over-provisioning=100`)
 - Consequência: **as 2 réplicas do Prometheus ficam no worker = redundância falsa** (mesmo node). Reboot do worker = volume faulted, dados preservados no disco, recupera sozinho
-- Volume Prometheus: `pvc-484de07c-bcfe-48a0-9ddd-c215e43592e1` (20Gi, único volume Longhorn — PVC antigo `pvc-6d11925f` não existe mais)
+- Volumes Longhorn (ambos healthy no worker): Prometheus `pvc-484de07c-bcfe-48a0-9ddd-c215e43592e1` (20Gi) + Vault `pvc-8ded0ea1-3ee5-460d-af62-787b051493b5` (`data-vault-0`, 10Gi)
 - **Backup funciona**: backup-target = NFS `nfs://192.168.50.250:/var/lib/vz/longhorn-backup`; `recurringJob daily-backup` (13h, retain 7) completando diariamente
 - NFS `/mnt/longhorn-backup` (do Proxmox) existe no fstab do worker com `nofail,_netdev`
 
@@ -72,6 +76,13 @@ As 5 storages `backup-*` do PVE são CIFS no **desktop Windows** (192.168.50.9, 
 - `pg_hba.conf`: regras por user/db `host <db> <user> 192.168.50.0/24 scram-sha-256` — **novo user precisa de linha nova + `SELECT pg_reload_conf()`**
 - Criação padrão: `CREATE USER x WITH PASSWORD '...'; CREATE DATABASE x OWNER x;` + linha pg_hba
 - Credenciais vão pro cluster via **SealedSecret** (`kubeseal`), nunca plaintext no repo
+
+## Vault (ns `vault`)
+
+- `hashicorp/vault:2.0.4`, storage raft, shamir 5 shares / threshold 3
+- **Re-sela a cada restart do pod** — fica `Running` mas `0/1` e o Application mostra `Progressing`
+- Deselar (nunca printar keys): `for i in 0 1 2; do kubectl exec -n vault vault-0 -- vault operator unseal "$(jq -r ".unseal_keys_b64[$i]" /root/vault-init.json)"; done`
+- `vault-init.json` (unseal keys + root_token) vive **só em `/root` no CP** — mesma exposição dos etcd snapshots: se o disco do CP morrer, perde-se tudo
 
 ## DNS / acesso externo
 
@@ -111,7 +122,7 @@ kubectl get nodes.longhorn.io -n longhorn-system -o yaml   # scheduling/disks
 - Upgrade pendente: kube-prometheus-stack 91.4.1 → 92.x; RKE2 v1.35 (minor mais velho suportado) → v1.36/37
 - Upgrades de plataforma concluídos 2026-09-20: Longhorn 1.12.1, cert-manager 1.21.2, kube-prometheus-stack 91.4.1, ArgoCD v3.5.3 (self-managed via `infra/argocd/kustomization.yaml` — upgrade = bump da tag do install.yaml remoto); Zabbix → 7.0.32 em 2026-10-24
 - TLS no PG: em standby — `Certificate pgdb-tls` já emitido via LE; pendente decidir distribuição pro pgdb (ver item 6 do IMPROVEMENTS.md: pull via API k8s vs ca-server/step-ca no Proxmox)
-- Tags flutuantes menores: `postgres:16` (cronjob nodesclean), `busybox`
+- Tags flutuantes menores: `postgres:16` (cronjob nodesclean), `busybox`, `lg-thinq-exporter:main`
 - `infra/sealed-secrets/application.yaml` aponta pra repo Helm morto; `infra/zabbix/values.yaml` não entra no kustomization (valores efetivos são inline da Application); secrets Grafana duplicados em `infra/monitoring/` e `infra/monitoring-secrets/`
 - Alertas cosméticos p/ silenciar (item 19 IMPROVEMENTS): `KubeProxyDown` (critical, falso positivo — RKE2 não expõe kube-proxy), `KubeDaemonSetMisScheduled`/`RolloutStuck` (CP tainted, by design), `NodeClockNotSynchronising` (flap; offset 0.0s em 2026-11-10)
 - Discos: `local` do pve **81%**; worker ~84% recorrente; CP 69%
