@@ -1410,12 +1410,20 @@ kubectl get secret vault-init -n vault \
   -o jsonpath='{.data.vault-init\.json}' | base64 -d > /root/vault-init.json
 ```
 
-**Atencao:** o SealedSecret so descriptografa com a chave privada do controller `sealed-secrets` (vive no etcd). Em perda total do cluster, restaurar o etcd-snapshot **antes** — dai o Secret volta a abrir. Sem etcd-snapshot, o blob no git e inutil.
+**Atencao:** o SealedSecret so descriptografa com a chave privada do controller `sealed-secrets`. Ela tem **duas camadas** de protecao: (1) dentro de todo etcd-snapshot, e (2) export standalone em `/mnt/longhorn-backup/sealed-secrets-keys/sealed-secrets-keys.yaml` (NFS do pve, `600`). Sao **todas** as chaves — o controller rotaciona a cada ~30d e SealedSecrets antigos so abrem com a chave da epoca. Reexport semanal: cron `/etc/cron.d/sealed-secrets-key-backup` → `/root/bin/sealed-secrets-key-backup.sh`.
+
+**Restore das chaves num cluster novo (sem etcd restore):**
+
+```bash
+kubectl apply -f sealed-secrets-keys.yaml
+kubectl rollout restart deploy/sealed-secrets-controller -n kube-system
+# o controller adota chaves existentes no boot; SealedSecrets voltam a abrir
+```
 
 ### Licao
 
 - Secret de bootstrap (init/unseal) precisa de backup **criptografado** desde o dia 1 — plaintext em `/root` e ponto unico de falha
-- SealedSecret cobre perda de disco/arquivo, mas **nao** perda do cluster inteiro — depende do etcd-snapshot
+- A chave do sealed-secrets e a "raiz" de todos os SealedSecrets — backup dela vale por todo o repo
 
 ---
 
@@ -1431,6 +1439,7 @@ kubectl get secret vault-init -n vault \
 | Snapshots etcd | `pve:/var/lib/vz/longhorn-backup/etcd-snapshots` | diario 13:30 (cron) | 30 arquivos (~15 dias) |
 | Longhorn backups | NFS `192.168.50.250:/var/lib/vz/longhorn-backup` | diario 13:00 UTC | 7 |
 | Snapshot nativo etcd | CP local | a cada 12h | 5 (rke2 default) |
+| Chaves sealed-secrets | NFS `.../sealed-secrets-keys/` | semanal seg 03:15 (cron no CP) | 1 arquivo (conjunto completo) |
 
 ### Script (no `pve`: `/root/bin/etcd-snapshot-backup.sh`)
 

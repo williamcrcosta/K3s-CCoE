@@ -83,6 +83,7 @@ As 5 storages `backup-*` do PVE são CIFS no **desktop Windows** (192.168.50.9, 
 - **Re-sela a cada restart do pod** — fica `Running` mas `0/1` e o Application mostra `Progressing`
 - Deselar (nunca printar keys): `for i in 0 1 2; do kubectl exec -n vault vault-0 -- vault operator unseal "$(jq -r ".unseal_keys_b64[$i]" /root/vault-init.json)"; done`
 - `vault-init.json` (unseal keys + root_token) em `/root` no CP **+ backup SealedSecret** `infra/vault/vault-init-sealed.yaml` (vira Secret `vault-init` no ns `vault`). Recuperar: `kubectl get secret vault-init -n vault -o jsonpath='{.data.vault-init\.json}' | base64 -d > vault-init.json`
+- **Chaves do sealed-secrets** (rotacionam ~30d; **todas** são necessárias p/ SealedSecrets antigos): backup semanal p/ NFS `/mnt/longhorn-backup/sealed-secrets-keys/sealed-secrets-keys.yaml` via `/root/bin/sealed-secrets-key-backup.sh` + `/etc/cron.d/sealed-secrets-key-backup`. Restore em cluster novo: `kubectl apply -f` das chaves + `rollout restart deploy/sealed-secrets-controller -n kube-system`
 
 ## DNS / acesso externo
 
