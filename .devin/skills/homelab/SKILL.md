@@ -14,7 +14,7 @@ Use este contexto para qualquer tarefa neste repo (`/root/K3s-CCoE`) ou no clust
 | Control plane | `rke2-cp-01` | 192.168.50.20 | etcd + apiserver + scheduler | VMID Proxmox 500, ~8.5Gi RAM, disco 50G (**~79% usado** — containerd com ~25G de imagens; `crictl rmi --prune` ajuda) |
 | Worker | `rke2-worker-01` | 192.168.50.21 | workloads | VMID 501, disco SO 50G (~52% em 2026-12-02) + **disco dedicado Longhorn 100G (sdb, UUID `d74be7e2-b99e-4899-a2a8-ea5cc040eab9`)** |
 | PostgreSQL | `rke2-pgdb` | 192.168.50.30 | PG 16 compartilhado | sem SSH a partir do CP — SQL via pod efêmero `postgres:16` no ns do app (ver seção Bancos) |
-| Proxmox host | `pve` | 192.168.50.250 | hypervisor + NFS backup | PVE **9.2.20**; exporta `/var/lib/vz/longhorn-backup` via NFS |
+| Proxmox host | `pve` | 192.168.50.250 | hypervisor + NFS backup | PVE **9.2.20**; exporta `/var/lib/vz/longhorn-backup` via NFS — desde 2026-12-02 é **LV dedicado** `pve-longhorn--backup` (60G no thin pool), não mais fs raiz |
 
 Versões atuais: RKE2 `v1.35.10+rke2r1`, Rocky Linux 9.9, kernel `5.14.0-741.24.1.el9_9` (verificado 2026-12-02).
 
@@ -126,7 +126,7 @@ kubectl get nodes.longhorn.io -n longhorn-system -o yaml   # scheduling/disks
 - Tags flutuantes menores: `postgres:16` (cronjob nodesclean), `busybox`, `lg-thinq-exporter:main`
 - `infra/sealed-secrets/application.yaml` aponta pra repo Helm morto; `infra/zabbix/values.yaml` não entra no kustomization (valores efetivos são inline da Application); secrets Grafana duplicados em `infra/monitoring/` e `infra/monitoring-secrets/`
 - Alertas cosméticos **silenciados 2026-12-02** via `defaultRules.disabled` no values do monitoring: `KubeProxyDown`, `KubeDaemonSetMisScheduled`, `KubeDaemonSetRolloutStuck`, `NodeClockNotSynchronising`, `CPUThrottlingHigh`, `KubeMemoryOvercommit`
-- Discos: `local` do pve **90.5%** ⚠️ (prioridade); CP 79%; worker root 52%; Longhorn sdb 41%
+- Discos (2026-12-02): `local` do pve **49%** (longhorn-backup virou LV dedicado `pve-longhorn--backup` 60G — 33G saíram do fs raiz); CP 36%; worker root 52%; Longhorn sdb 41%
 - kube-prometheus-stack 91.4.1→92.x: **upgrade planejado p/ 2026-11-10/11**
 
 ## Docs do repo

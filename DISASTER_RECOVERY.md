@@ -1443,6 +1443,7 @@ kubectl rollout restart deploy/sealed-secrets-controller -n kube-system
 | Longhorn backups | NFS `192.168.50.250:/var/lib/vz/longhorn-backup` | diario 13:00 UTC | 7 |
 | Snapshot nativo etcd | CP local | a cada 12h | 5 (rke2 default) |
 | Chaves sealed-secrets | NFS `.../sealed-secrets-keys/` | semanal seg 03:15 (cron no CP) | 1 arquivo (conjunto completo) |
+| **Nota 2026-12-02:** `/var/lib/vz/longhorn-backup` no pve agora e um LV dedicado (`pve-longhorn--backup`, 60G no thin pool `pve/data`) — antes vivia no fs raiz do pve. Em DR/reinstall do pve, montar esse LV antes do `exportfs` |
 
 ### Script (no `pve`: `/root/bin/etcd-snapshot-backup.sh`)
 
