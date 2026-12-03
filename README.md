@@ -38,12 +38,14 @@ Internet
 |---|---|---|
 | Container Orchestration | RKE2 v1.35.10+rke2r1 | Kubernetes hardened para homelab/enterprise |
 | CNI | Canal (Flannel + Calico) | Rede com suporte nativo a NetworkPolicy |
-| GitOps | ArgoCD v3.3.1 | Reconciliação contínua via Git |
+| GitOps | ArgoCD v3.5.3 | Reconciliação contínua via Git |
 | Ingress Controller | NGINX Ingress Controller (RKE2 hardened) | Roteamento HTTP/HTTPS |
-| Storage | Longhorn v1.7.2 | Block storage distribuído com replicação |
+| Storage | Longhorn v1.12.1 | Block storage distribuído com replicação |
 | DNS Interno | AdGuard Home no Proxmox | Resolução DNS e rewrites para `*.wcrpc.lan` (ver `ADGUARD_DNS.md`) |
-| Certificados | cert-manager v1.14.5 + Let's Encrypt (Azure DNS) | TLS interno |
-| Secrets | Sealed Secrets v0.26.3 | Secrets cifrados no Git |
+| Certificados | cert-manager v1.21.2 + Let's Encrypt (Azure DNS) | TLS interno |
+| Secrets | Sealed Secrets chart 2.18.5 (controller v0.26.3) | Secrets cifrados no Git |
+| Secrets externos | External Secrets v0.20.4 | Integração com providers externos |
+| Vault | Vault 2.0.4 (chart 0.34.1) | Cofre de secrets — **re-sela a cada restart** (ver `DISASTER_RECOVERY.md` Cenário 17) |
 
 ---
 
@@ -57,8 +59,11 @@ Internet
 | Zabbix | https://zabbix.wccosta.com.br | `zabbix` | PostgreSQL 16 em `rke2-pgdb` (sem PVC Longhorn) |
 | Longhorn UI | https://longhorn.wccosta.com.br | `longhorn-system` | — |
 | Kubernetes Dashboard | https://dashboard.wccosta.com.br | `kubernetes-dashboard` | — |
-| PowerDNS | — | `dns` | Longhorn 2Gi (SQLite) | desativado |
-| Ollama / Open WebUI | https://ai.wccosta.com.br | `ollama` | Longhorn 20Gi+ |
+| Vault | https://vault.wccosta.com.br | `vault` | Longhorn 10Gi (raft) |
+| deye-exporter | — (métricas p/ Prometheus) | `monitoring` | — |
+| lg-thinq-exporter | — (métricas p/ Prometheus) | `monitoring` | — (4 instâncias: principal, quarto-bebe, sala, suite) |
+| PowerDNS | — | `dns` | Longhorn 2Gi (SQLite) — **desativado** |
+| Ollama / Open WebUI | https://ai.wccosta.com.br | `ollama` | Longhorn 20Gi+ — **desativado** |
 
 ---
 
@@ -142,13 +147,18 @@ GitHub (williamcrcosta/K3s-CCoE)
             └── clusters/homelab/apps/
                     ├── argocd.yaml
                     ├── cert-manager.yaml
-                    ├── longhorn.yaml
                     ├── monitoring.yaml
-                    ├── sealed-secrets.yaml
-                    ├── powerdns.yaml
+                    ├── deye-exporter.yaml
+                    ├── lg-thinq-exporter.yaml
                     ├── zabbix.yaml
                     ├── kubernetes-dashboard.yaml
-                    └── ollama.yaml
+                    ├── sealed-secrets.yaml
+                    ├── vault.yaml
+                    ├── external-secrets.yaml
+                    ├── longhorn.yaml          (vazio — Longhorn vai via infra/longhorn)
+                    ├── observability.yaml     (vazio)
+                    ├── alloy.yaml / loki.yaml (desativados)
+                    └── ollama.yaml / powerdns.yaml / technitium.yaml (desativados)
 ```
 
 > **Nota:** o app `root-homelab` no cluster aponta para `clusters/homelab`. A estrutura `clusters/rke2/` usada durante a migração foi consolidada em `clusters/homelab/` e removida em 2026-09-17.
@@ -180,18 +190,24 @@ K3s-CCoE/
 ├── infra/
 │   ├── argocd/                      ← Patches ArgoCD
 │   ├── cert-manager/                ← ClusterIssuers
+│   ├── limitranges/                 ← LimitRanges p/ namespaces
 │   ├── longhorn/                    ← App Longhorn + ingress
 │   ├── monitoring/                  ← App kube-prometheus-stack
+│   ├── monitoring-dashboards/       ← Dashboards Grafana provisionados
+│   ├── monitoring-secrets/          ← Secrets do stack de monitoring
+│   ├── rke2-cp-metrics/             ← Métricas do control plane RKE2
 │   ├── sealed-secrets/              ← App Sealed Secrets
+│   ├── vault/                       ← Ingress + SealedSecret vault-init
 │   └── zabbix/                      ← Ingress + values Zabbix
 ├── clusters/
-│   ├── homelab/                     ← K3s histórico (não usado ativamente)
-│   └── rke2/                        ← RKE2 ativo
-│       ├── root.yml
+│   └── homelab/                     ← GitOps ativo (root app `root-homelab`)
 │       ├── kustomization.yaml
 │       ├── projects/
 │       │   └── platform.yaml
 │       └── apps/
+├── scripts/                         ← Scripts operacionais (rodam nos hosts, não no cluster)
+│   ├── sealed-secrets-key-backup.sh   ← Export das chaves p/ NFS pve
+│   └── sealed-secrets-key-backup.cron ← Entrada em /etc/cron.d (semanal)
 └── secrets/                         ← Sealed Secrets (cifrados)
 ```
 

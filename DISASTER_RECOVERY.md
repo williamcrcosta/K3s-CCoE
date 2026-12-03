@@ -1410,7 +1410,7 @@ kubectl get secret vault-init -n vault \
   -o jsonpath='{.data.vault-init\.json}' | base64 -d > /root/vault-init.json
 ```
 
-**Atencao:** o SealedSecret so descriptografa com a chave privada do controller `sealed-secrets`. Ela tem **duas camadas** de protecao: (1) dentro de todo etcd-snapshot, e (2) export standalone em `/mnt/longhorn-backup/sealed-secrets-keys/sealed-secrets-keys.yaml` (NFS do pve, `600`). Sao **todas** as chaves — o controller rotaciona a cada ~30d e SealedSecrets antigos so abrem com a chave da epoca. Reexport semanal: cron `/etc/cron.d/sealed-secrets-key-backup` → `/root/bin/sealed-secrets-key-backup.sh`.
+**Atencao:** o SealedSecret so descriptografa com a chave privada do controller `sealed-secrets`. Ela tem **duas camadas** de protecao: (1) dentro de todo etcd-snapshot, e (2) export standalone em `/mnt/longhorn-backup/sealed-secrets-keys/sealed-secrets-keys.yaml` (NFS do pve, `600`). Sao **todas** as chaves — o controller rotaciona a cada ~30d e SealedSecrets antigos so abrem com a chave da epoca. Reexport semanal: cron `/etc/cron.d/sealed-secrets-key-backup` → `/root/bin/sealed-secrets-key-backup.sh` (versionados em `scripts/` no repo).
 
 **Restore das chaves num cluster novo (sem etcd restore):**
 
