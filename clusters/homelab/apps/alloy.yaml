@@ -65,7 +65,7 @@ spec:
                 // dropa so o traceback do deye-exporter; mantem
                 // "ERROR Polling failed" como marcador (1 linha/falha)
                 stage.match {
-                  selector = "{service_name=\"deye-exporter\"}"
+                  selector = "{container=\"deye-exporter\"}"
                   stage.drop {
                     expression          = "^(Traceback| +|pysolarmanv5\\.)"
                     drop_counter_reason = "deye_traceback"
