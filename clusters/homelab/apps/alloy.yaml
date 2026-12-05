@@ -110,6 +110,12 @@ spec:
                   expression          = ",(224\\.0\\.0\\.[0-9]+|239\\.255\\.255\\.250|ff02::[0-9a-f:]+),"
                   drop_counter_reason = "multicast_noise"
                 }
+                // gateway monitor morto no pfSense — spam ~4/s;
+                // fix real: desativar monitor de GW_PFSENSE_ANTIGO
+                stage.drop {
+                  expression          = "GW_PFSENSE_ANTIGO.*sendto error"
+                  drop_counter_reason = "dead_gateway_monitor"
+                }
                 forward_to = [loki.write.default.receiver]
               }
 
