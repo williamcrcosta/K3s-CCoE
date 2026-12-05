@@ -50,8 +50,10 @@ Execuções nesta sessão rodam **no CP** (root). ~~Worker acessível via `ssh r
 | external-secrets | `external-secrets` | v0.20.4 | operator rodando **sem SecretStores ainda** — integração Vault→ESO pendente (ver `docs/vault.md`) |
 | deye-exporter | `monitoring` | sha-557afc1 | exportador solar Deye (ghcr.io/williamcrcosta) |
 | lg-thinq-exporter | `monitoring` | tag `main` | 4 deployments: principal, quarto-bebe, sala, suite |
+| loki | `monitoring` | chart 7.6.0 | SingleBinary; **roda no CP** (worker sem CPU headroom) via nodeSelector+toleration; PVC 20Gi em SC `longhorn-single` (1 réplica); ingress `loki.wccosta.com.br` p/ push externo (ex: Alloy no Windows); retention 30d |
+| alloy | `monitoring` | chart 1.15.0 | DaemonSet nos 2 nodes (toleration CP); coleta pods + listener syslog UDP 1514 (`rfc3164`) exposto via NodePort **30514** (`externalTrafficPolicy: Local`); relabel extrai host/app/level do syslog, job=pfsense qdo hostname ~pfsense |
 
-Apps com manifests prontos mas **desativados** (comentados em `clusters/homelab/kustomization.yaml`): `ollama` (ns `ollama`), `powerdns` + `technitium` (ns `dns`), `observability`, **`loki` + `alloy`** (desativados 2026-09 em `a3c3f72`; **datasource Loki removido do Grafana em 2026-11-10** — `4e793d4` + ConfigMap `grafana-datasource-delete-loki` com deleteDatasources em `f1be0c2`) — sources em `apps/` na raiz do repo. `clusters/homelab/apps/observability.yaml` e `clusters/homelab/apps/longhorn.yaml` são arquivos vazios (Longhorn é deployado via `infra/longhorn` no kustomization, não via Application).
+Apps com manifests prontos mas **desativados** (comentados em `clusters/homelab/kustomization.yaml`): `ollama` (ns `ollama`), `powerdns` + `technitium` (ns `dns`), `observability`, **`loki` + `alloy` reativados 2026-12-04** (desativados 2026-09 em `a3c3f72`; datasource Loki recriado via ConfigMap `grafana-datasource-loki` em `infra/monitoring-dashboards/` — o delete-loki foi removido). `clusters/homelab/apps/observability.yaml` e `clusters/homelab/apps/longhorn.yaml` são arquivos vazios (Longhorn é deployado via `infra/longhorn` no kustomization, não via Application).
 
 ## Storage — Longhorn
 

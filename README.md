@@ -62,6 +62,8 @@ Internet
 | Vault | https://vault.wccosta.com.br | `vault` | Longhorn 10Gi (raft) |
 | deye-exporter | — (métricas p/ Prometheus) | `monitoring` | — |
 | lg-thinq-exporter | — (métricas p/ Prometheus) | `monitoring` | — (4 instâncias: principal, quarto-bebe, sala, suite) |
+| Loki | https://loki.wccosta.com.br (gateway p/ push externo) | `monitoring` | Longhorn 20Gi (`longhorn-single`, 1 réplica) |
+| Alloy | — (coleta pods + syslog UDP NodePort **30514** p/ pfSense) | `monitoring` | DaemonSet nos 2 nodes |
 | PowerDNS | — | `dns` | Longhorn 2Gi (SQLite) — **desativado** |
 | Ollama / Open WebUI | https://ai.wccosta.com.br | `ollama` | Longhorn 20Gi+ — **desativado** |
 
@@ -157,7 +159,7 @@ GitHub (williamcrcosta/K3s-CCoE)
                     ├── external-secrets.yaml
                     ├── longhorn.yaml          (vazio — Longhorn vai via infra/longhorn)
                     ├── observability.yaml     (vazio)
-                    ├── alloy.yaml / loki.yaml (desativados)
+                    ├── alloy.yaml / loki.yaml (reativados 2026-12-04)
                     └── ollama.yaml / powerdns.yaml / technitium.yaml (desativados)
 ```
 
