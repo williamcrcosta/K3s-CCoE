@@ -77,9 +77,16 @@ spec:
                   source_labels = ["__syslog_connection_ip_address"]
                   target_label  = "src_ip"
                 }
+                // pfSense nao preenche hostname no syslog BSD — identifica pelo IP de origem
                 rule {
-                  source_labels = ["__syslog_message_hostname"]
-                  regex         = "(?i).*pfsense.*"
+                  source_labels = ["__syslog_connection_ip_address"]
+                  regex         = "192.168.50.16"
+                  target_label  = "host"
+                  replacement   = "pfsense"
+                }
+                rule {
+                  source_labels = ["__syslog_connection_ip_address"]
+                  regex         = "192.168.50.16"
                   target_label  = "job"
                   replacement   = "pfsense"
                 }
