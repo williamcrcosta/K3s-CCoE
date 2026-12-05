@@ -58,6 +58,19 @@ spec:
 
               loki.source.kubernetes "pods" {
                 targets    = discovery.relabel.pods.output
+                forward_to = [loki.process.pods.receiver]
+              }
+
+              loki.process "pods" {
+                // dropa so o traceback do deye-exporter; mantem
+                // "ERROR Polling failed" como marcador (1 linha/falha)
+                stage.match {
+                  selector = "{service_name=\"deye-exporter\"}"
+                  stage.drop {
+                    expression          = "^(Traceback| +|pysolarmanv5\\.)"
+                    drop_counter_reason = "deye_traceback"
+                  }
+                }
                 forward_to = [loki.write.default.receiver]
               }
 
