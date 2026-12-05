@@ -180,7 +180,7 @@ sum by (app) (rate({job="pfsense"} |= "error" [5m]))
 
 - PVC `storage-loki-0`: 20Gi em `longhorn-single` (réplica real no sdb do worker;
   backup diário via recurringJob do Longhorn p/ NFS do pve — volume entra no job).
-- `retention_period: 720h` (30d) aplicada pelo compactor.
+- `retention_period: 120h` (**5 dias**) aplicada pelo compactor.
 - Chunks/index em `filesystem` dentro do PVC — sem S3/MinIO (escala homelab).
 - `auth_enabled: false` — Loki confia na rede interna; gateway exposto só via
   ingress TLS na LAN.
