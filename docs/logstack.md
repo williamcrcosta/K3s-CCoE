@@ -51,6 +51,10 @@ multicast/link-local (`224.0.0.x`, `239.255.255.250` SSDP, `ff02::`) são descar
 na ingestão — era ~99% do volume (mDNS etc.). Métrica `drop_counter_reason="multicast_noise"`.
 Broadcast NetBIOS/ICMP unicast continuam entrando.
 
+Também dropado: `GW_PFSENSE_ANTIGO.*sendto error` (dpinger ~4/s — monitor de gateway
+morto; `drop_counter_reason="dead_gateway_monitor"`). **Fix real** = desativar o monitor
+do gateway em System → Routing → Gateways no pfSense; depois a regra pode sair.
+
 > Se um dia o pfSense for mudado pra **RFC5424**: trocar `syslog_format` pra
 > `"rfc5424"` em `clusters/homelab/apps/alloy.yaml` (o parse fica ainda mais rico).
 > Não use `raw` — exige `stabilityLevel: experimental`.
