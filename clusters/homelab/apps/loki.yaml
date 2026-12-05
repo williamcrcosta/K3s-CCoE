@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://grafana.github.io/helm-charts
     chart: loki
-    targetRevision: 7.3.0
+    targetRevision: 7.6.0
     helm:
       values: |
         deploymentMode: SingleBinary
@@ -45,7 +45,7 @@ spec:
           persistence:
             enabled: true
             size: 20Gi
-            storageClass: longhorn
+            storageClass: longhorn-single
             enableStatefulSetAutoDeletePVC: true
           resources:
             requests:
@@ -55,6 +55,18 @@ spec:
               cpu: "1"
               memory: 1Gi
         gateway:
+          ingress:
+            enabled: true
+            ingressClassName: nginx
+            hosts:
+              - host: loki.wccosta.com.br
+                paths:
+                  - path: /
+                    pathType: Prefix
+            tls:
+              - hosts:
+                  - loki.wccosta.com.br
+                secretName: wccosta-tls
           resources:
             requests:
               cpu: 20m

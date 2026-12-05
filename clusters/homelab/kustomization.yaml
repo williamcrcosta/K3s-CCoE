@@ -16,8 +16,8 @@ resources:
   - apps/sealed-secrets.yaml
   - apps/vault.yaml
   - apps/external-secrets.yaml
-  #- apps/loki.yaml
-  #- apps/alloy.yaml
+  - apps/loki.yaml
+  - apps/alloy.yaml
   #- apps/ollama.yaml
   - ../../infra/longhorn
   - ../../infra/vault
@@ -25,3 +25,4 @@ resources:
   - ../../infra/monitoring-secrets
   - ../../infra/monitoring-dashboards
   - ../../infra/limitranges
+  - ../../infra/logging
