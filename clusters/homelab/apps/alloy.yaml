@@ -58,8 +58,24 @@ spec:
                 forward_to = []
 
                 rule {
-                  source_labels = ["__syslog_connection_ip_address"]
+                  source_labels = ["__syslog_message_hostname"]
                   target_label  = "host"
+                }
+                rule {
+                  source_labels = ["__syslog_message_app_name"]
+                  target_label  = "app"
+                }
+                rule {
+                  source_labels = ["__syslog_message_severity"]
+                  target_label  = "level"
+                }
+                rule {
+                  source_labels = ["__syslog_message_facility"]
+                  target_label  = "facility"
+                }
+                rule {
+                  source_labels = ["__syslog_connection_ip_address"]
+                  target_label  = "src_ip"
                 }
               }
 
@@ -67,7 +83,7 @@ spec:
                 listener {
                   address       = "0.0.0.0:1514"
                   protocol      = "udp"
-                  syslog_format = "raw"
+                  syslog_format = "rfc3164"
                   labels        = { job = "syslog" }
                 }
                 relabel_rules = loki.relabel.syslog.rules
