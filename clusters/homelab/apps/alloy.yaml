@@ -49,8 +49,8 @@ spec:
                 forward_to = [loki.write.default.receiver]
               }
 
-              discovery.relabel "syslog" {
-                targets = []
+              loki.relabel "syslog" {
+                forward_to = []
 
                 rule {
                   source_labels = ["__syslog_message_hostname"]
@@ -72,12 +72,12 @@ spec:
 
               loki.source.syslog "net" {
                 listener {
-                  address       = "0.0.0.0:1514"
-                  protocol      = "udp"
-                  labels        = { job = "syslog" }
-                  relabel_rules = discovery.relabel.syslog.rules
+                  address  = "0.0.0.0:1514"
+                  protocol = "udp"
+                  labels   = { job = "syslog" }
                 }
-                forward_to = [loki.write.default.receiver]
+                relabel_rules = loki.relabel.syslog.rules
+                forward_to    = [loki.write.default.receiver]
               }
 
               loki.write "default" {
