@@ -77,6 +77,12 @@ spec:
                   source_labels = ["__syslog_connection_ip_address"]
                   target_label  = "src_ip"
                 }
+                rule {
+                  source_labels = ["__syslog_message_hostname"]
+                  regex         = "(?i).*pfsense.*"
+                  target_label  = "job"
+                  replacement   = "pfsense"
+                }
               }
 
               loki.source.syslog "net" {
