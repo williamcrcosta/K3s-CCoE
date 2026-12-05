@@ -30,7 +30,7 @@ spec:
                   prefix: loki_index_
                   period: 24h
           limits_config:
-            retention_period: 720h
+            retention_period: 120h
           compactor:
             retention_enabled: true
             delete_request_store: filesystem
