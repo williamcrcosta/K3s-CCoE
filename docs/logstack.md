@@ -188,6 +188,7 @@ sum by (app) (rate({job="pfsense"} |= "error" [5m]))
 | syslog não chega | pfSense apontando porta errada / formato errado | testar com printf → `/dev/udp/<node>:30514` |
 | Windows não empurra | rewrite `loki.wccosta.com.br` ausente no AdGuard / TLS | testar `curl https://loki.wccosta.com.br/ready` do Windows |
 | `loki-0` Pending | worker sem CPU requests | por isso roda no CP (nodeSelector) |
+| `failed to create fsnotify watcher: too many open files` em VÁRIOS services | `fs.inotify.max_user_instances=128` (default) exaurido pelos watchers Go do cluster | resolvido 2026-12-05: `1024`/`524288` em `/etc/sysctl.d/99-inotify.conf` (CP e worker) — reaplicar se provisionar node novo |
 | datasource sumiu após restart do Grafana | sidecar recarrega do ConfigMap `grafana-datasource-loki` | verificar CM + label `grafana_datasource: "1"` |
 
 ## Arquivos
