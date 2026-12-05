@@ -42,6 +42,12 @@ spec:
           replicas: 0
         singleBinary:
           replicas: 1
+          nodeSelector:
+            kubernetes.io/hostname: rke2-cp-01
+          tolerations:
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
+              effect: NoSchedule
           persistence:
             enabled: true
             size: 20Gi
