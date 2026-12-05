@@ -283,6 +283,7 @@ Os ConfigMaps carregam automaticamente no Grafana via sidecar (`grafana_dashboar
 
 ## Manutenção
 
+- [Log stack — Loki + Alloy (pfSense, Windows Server, AD/DNS)](docs/logstack.md)
 - [Atualizações Rocky Linux e monitoramento no Zabbix](docs/observability/rocky-patching-zabbix.md)
 - [Incidente de ingress após atualização do RKE2](docs/incidentes/2026-11-21-ingress-apos-upgrade-rke2.md)
 
