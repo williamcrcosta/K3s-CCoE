@@ -46,6 +46,11 @@ dpinger...), `level`, `facility`, `src_ip`. Como o pfSense **não preenche** o c
 hostname, o Alloy identifica pelo IP de origem: `192.168.50.16` → `host=pfsense`,
 `job=pfsense` (demais remetentes ficam `job=syslog`).
 
+**Drop de ruído** (`loki.process` no pipeline): linhas do filterlog com destino
+multicast/link-local (`224.0.0.x`, `239.255.255.250` SSDP, `ff02::`) são descartadas
+na ingestão — era ~99% do volume (mDNS etc.). Métrica `drop_counter_reason="multicast_noise"`.
+Broadcast NetBIOS/ICMP unicast continuam entrando.
+
 > Se um dia o pfSense for mudado pra **RFC5424**: trocar `syslog_format` pra
 > `"rfc5424"` em `clusters/homelab/apps/alloy.yaml` (o parse fica ainda mais rico).
 > Não use `raw` — exige `stabilityLevel: experimental`.
