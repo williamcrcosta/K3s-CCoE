@@ -55,6 +55,12 @@ Também dropado: `GW_PFSENSE_ANTIGO.*sendto error` (dpinger ~4/s — monitor de 
 morto; `drop_counter_reason="dead_gateway_monitor"`). **Fix real** = desativar o monitor
 do gateway em System → Routing → Gateways no pfSense; depois a regra pode sair.
 
+Pods (`loki.process "pods"`): `stage.match` `{container="deye-exporter"}` + `stage.drop`
+do traceback python (`drop_counter_reason="deye_traceback"`) — sobra `ERROR Polling
+failed` como marcador. Falhas noturnas do Deye são esperadas (stick Solarman morre
+com o inversor desligado). **Nota:** usar `container` no selector — `service_name`
+é derivado pelo source e não existe no label set do stage.match.
+
 > Se um dia o pfSense for mudado pra **RFC5424**: trocar `syslog_format` pra
 > `"rfc5424"` em `clusters/homelab/apps/alloy.yaml` (o parse fica ainda mais rico).
 > Não use `raw` — exige `stabilityLevel: experimental`.
