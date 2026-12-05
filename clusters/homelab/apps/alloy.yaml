@@ -31,6 +31,13 @@ spec:
               discovery.relabel "pods" {
                 targets = discovery.kubernetes.pods.targets
 
+                // exclui pods efemeros de teste (tmp-*) da coleta
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_name"]
+                  regex         = "tmp-.*"
+                  action        = "drop"
+                }
+
                 rule {
                   source_labels = ["__meta_kubernetes_namespace"]
                   target_label  = "namespace"
