@@ -77,9 +77,10 @@ spec:
 
               loki.source.syslog "net" {
                 listener {
-                  address  = "0.0.0.0:1514"
-                  protocol = "udp"
-                  labels   = { job = "syslog" }
+                  address       = "0.0.0.0:1514"
+                  protocol      = "udp"
+                  syslog_format = "rfc3164"
+                  labels        = { job = "syslog" }
                 }
                 relabel_rules = loki.relabel.syslog.rules
                 forward_to    = [loki.write.default.receiver]
