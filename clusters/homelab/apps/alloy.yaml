@@ -100,7 +100,17 @@ spec:
                   labels        = { job = "syslog" }
                 }
                 relabel_rules = loki.relabel.syslog.rules
-                forward_to    = [loki.write.default.receiver]
+                forward_to    = [loki.process.syslog.receiver]
+              }
+
+              loki.process "syslog" {
+                // drop ruido multicast do filterlog (mDNS, LLMNR, SSDP,
+                // multicast local 224.0.0.x e link-local ff02::)
+                stage.drop {
+                  expression          = ",(224\\.0\\.0\\.[0-9]+|239\\.255\\.255\\.250|ff02::[0-9a-f:]+),"
+                  drop_counter_reason = "multicast_noise"
+                }
+                forward_to = [loki.write.default.receiver]
               }
 
               loki.write "default" {
