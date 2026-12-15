@@ -1,5 +1,7 @@
 # Wazuh no homelab
 
+[Roadmap e checklist](wazuh-roadmap.md)
+
 **Estado observado em 14/12/2026** · [Dashboard interno](https://192.168.50.31) · [Avaliação CIS e triagem do Windows](wazuh-avaliacoes.md)
 
 O Wazuh 4.14.11 reúne Manager, Indexer, Filebeat e Dashboard em `wazuh-01.wcrpc.lan`. Os quatro agentes externos apareceram ativos no grupo `default`, versão 4.14.11. A meta inicial é cerca de nove. O servidor monitora a si próprio como `000`.
@@ -16,7 +18,7 @@ O Wazuh 4.14.11 reúne Manager, Indexer, Filebeat e Dashboard em `wazuh-01.wcrpc
 
 Antes de desligar o PC, use `shutdown -h now` na VM e aguarde o estado Powered Off. Enquanto ela estiver desligada, a análise central e os alertas ficam indisponíveis. Os buffers dos agentes são limitados e pode haver perda de eventos. Ao ligar, confira os agentes e a atualização do feed.
 
-> **Credencial exposta durante a instalação.** A troca da senha inicial de `admin` não foi confirmada. Se ainda estiver em uso, faça a rotação pelo [procedimento oficial](https://documentation.wazuh.com/current/user-manual/user-administration/password-management.html) e valide o login e o Filebeat. Guarde a nova senha em um cofre. O arquivo `/root/wazuh-install/wazuh-install-files.tar` contém chaves, certificados e senhas originais. Restrinja a leitura a root e mantenha cópias de segurança protegidas fora do Git.
+> **Credencial administrativa.** Em 14/12/2026, o responsável confirmou a rotação da senha inicial de `admin` exposta durante a instalação e a guarda segura da nova credencial. Para futuras rotações, seguir o [procedimento oficial](https://documentation.wazuh.com/current/user-manual/user-administration/password-management.html) e validar o login e o Filebeat. O arquivo `/root/wazuh-install/wazuh-install-files.tar` contém chaves, certificados e senhas originais. Restrinja a leitura a root e mantenha cópias de segurança protegidas fora do Git.
 
 ## Verificação rápida na VM 31
 
@@ -34,6 +36,14 @@ free -h
 ```
 
 O retorno local observado foi HTTP 302 para `/app/login`. O `-k` serve apenas para o diagnóstico local com o certificado gerado pelo instalador. Confirme o acesso pela LAN em outra máquina. O Dashboard registrou os agentes como `active`. A listagem do Manager pode mostrar `IP: any` mesmo com o IP de origem visível no Dashboard.
+
+### Diagnóstico de 14/12/2026 às 22h44 (Brasília)
+
+Manager, Indexer, Dashboard e Filebeat ativos. Dashboard local com HTTP 302 para o login. Manager 000 e quatro agentes externos ativos, todos em 4.14.11. Os quatro externos estavam em `default`. O Indexer respondeu `green` com um nó, 26 shards primários ativos, nenhum não alocado e nenhuma tarefa pendente. Havia alerta indexado do 005 às 22h43min57s. O último alerta local consultado era das 22h44min07s. Para medir o atraso, comparar o mesmo evento nas duas origens.
+
+O Manager registrou `Agent key already in use` para 005 às 21h43min48s e 001 às 21h43min49s, uma vez por agente no log atual. Causa indeterminada. Ambos estavam ativos na consulta. Os erros de hotfix observados às 19h13 referiam-se ao antigo 004.
+
+Na zona ativa `public`, as regras de 443 e 1514 correspondiam à tabela abaixo, sem liberação explícita de 1515, 9200 ou 55000. A zona também permitia SSH, Cockpit e DHCPv6-client. O AdGuard retornou NXDOMAIN para `wazuh.wccosta.com.br`. O certificado apresentado tinha CN `wazuh-dashboard`, emissor Wazuh e validade até 11/12/2036. O arquivo de instalação estava em modo 0600, proprietário root.
 
 ## Como a VM foi construída
 
@@ -172,8 +182,9 @@ Após `Valid key received`, iniciar o serviço e validar o novo ID antes de reti
 | Após instalação inicial | 14 GiB | 37 GiB |
 | Durante atualização do feed | 23 GiB | 28 GiB |
 | Após atualização com quatro agentes | 17 GiB (34%) | 34 GiB |
+| Diagnóstico às 22h42 | 18 GiB (35%) | 33 GiB |
 
-Valores arredondados por `df -h`. O feed atualizou das 18h38 às 19h13 de Brasília. O scanner iniciou nova avaliação. O diretório `queue/vd` permaneceu em 14 GiB e `queue/vd_updater` caiu de 5,6 GiB para 40 MiB. `queue/indexer` ficou em 1,6 GiB. A memória final foi 3,7 GiB usados, 3,7 GiB disponíveis e 4 MiB em swap. Manter a configuração enquanto se mede o crescimento real.
+Valores arredondados por `df -h`. O feed atualizou das 18h38 às 19h13 de Brasília. O scanner iniciou nova avaliação. O diretório `queue/vd` permaneceu em 14 GiB e `queue/vd_updater` caiu de 5,6 GiB para 40 MiB. `queue/indexer` ficou em 1,6 GiB. Ao fim da atualização, a memória foi 3,7 GiB usados, 3,7 GiB disponíveis e 4 MiB em swap. Manter a configuração enquanto se mede o crescimento real.
 
 ```bash
 du -sh /var/ossec/queue/{vd,vd_updater,indexer} /var/lib/wazuh-indexer
@@ -184,10 +195,15 @@ grep -Ei 'vulnerability|feed|vd_updater' /var/ossec/logs/ossec.log | tail -30
 
 Durante a atualização, `logs/alerts` ocupava 34 MiB, `logs/archives` estava vazio e `/var/lib/wazuh-indexer` ocupava 42 MiB. Uma pasta vazia não confirma os valores de `logall` e `logall_json`. Conferir a [configuração de arquivos brutos](https://documentation.wazuh.com/current/user-manual/manager/event-logging.html). Alertas locais e índices têm ciclos de retenção separados. Não excluir manualmente as bases de `queue`.
 
-## Pendências operacionais
+### Capacidade e retenção em 14/12 às 22h42–22h44
 
-- Confirmar rotação da senha inicial, acesso administrativo via sudo e chave SSH antes de restringir o login de root.
-- Conferir persistência do DNS e das regras após reboot. Planejar DNS interno `wazuh.wccosta.com.br` e certificado confiável.
-- Confirmar snapshots sugeridos `01-rocky10-base-pre-wazuh` e `02-wazuh-4.14.11-installed`. Ainda não há confirmação de criação nem de teste de restauração.
-- Medir crescimento diário. Proposta ainda não aplicada de [retenção dos índices](https://documentation.wazuh.com/current/user-manual/wazuh-indexer-cluster/index-lifecycle-management.html) por 30 dias, alertas locais por 15 e logs operacionais por 14. Avaliar alertas Zabbix em 70%, 80% e 90% de uso de `/var`.
-- Avaliar grupos por função, Proxmox, AdGuard, pfSense, auditoria do Kubernetes e logs específicos do PostgreSQL. A presença do agente no host não confirma essas integrações.
+RAM de 7,5 GiB, com 4,7 GiB usados e 2,7 GiB disponíveis. Swap em uso de 1,7 MiB. Carga média de 0,28, 0,08 e 0,03 em 1, 5 e 15 minutos. As filas vd, vd_updater e indexer ocupavam respectivamente 14 GiB, 40 MiB e 1,6 GiB. O diretório de dados do Indexer ocupava 178 MiB.
+
+Alertas locais em 539 MiB e arquivos brutos vazios. Confirmados `jsonout_output=yes`, `alerts_log=yes`, `logall=no` e `logall_json=no`.
+
+| Índice de alertas | Documentos | Tamanho |
+|---|---:|---:|
+| wazuh-alerts-4.x-2026.12.14 | 19.252 | 39,1 MiB |
+| wazuh-alerts-4.x-2026.12.15 | 14.909 | 31,4 MiB |
+
+A mudança de data é compatível com UTC. Os índices cobrem frações de dia. A consulta ISM para `wazuh-alerts-*` retornou zero índices gerenciados. A [retenção dos índices](https://documentation.wazuh.com/current/user-manual/wazuh-indexer-cluster/index-lifecycle-management.html) permanece em estudo. Consultar o [checklist operacional](wazuh-roadmap.md) antes de planejar mudanças.

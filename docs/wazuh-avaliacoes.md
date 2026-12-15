@@ -88,3 +88,11 @@ python -I -m pip --version
 Se `python` ainda abrir a Store, conferir os [aliases do App Installer](https://learn.microsoft.com/en-us/windows/dev-environment/python). Se `py` continuar apontando para o pacote antigo, diagnosticar em uma sessão temporária com `$env:PYLAUNCHER_DEBUG = '1'` e `py --version`. Remover a variável ao terminar. Conferir os caminhos de `Software\Python\PythonCore\3.13\InstallPath` em HKCU e HKLM sem editá-los.
 
 O agente Windows foi reiniciado durante a triagem. Após a próxima coleta, verificar no inventário do agente 005 se o pacote antigo e as ocorrências de pip e Teams ainda aparecem. Registrar data, versão efetiva e resultado por CVE antes de encerrar cada item.
+
+## Próxima avaliação
+
+Em 14/12 às 22h44, os agentes 001, 002, 003 e 005 estavam ativos. O diagnóstico de saúde não atualizou as contagens de vulnerabilidades. Acompanhar as tarefas no [roadmap](wazuh-roadmap.md).
+
+Para cada achado, registrar data da coleta, agente, produto, pacote, versão instalada, CVE, severidade, condição apontada pelo scanner, aviso do fornecedor e decisão. No Rocky, conferir também a revisão do RPM e eventuais correções retroportadas. Distinguir inventário desatualizado, produto não afetado e correção confirmada. Para exceções, registrar justificativa, responsável e prazo de revisão.
+
+Manter Steam e Python em investigação até comparar o inventário renovado com as evidências por componente e CVE. Tratar o pip residual da Store separadamente do Python global. Nenhuma supressão foi aprovada.
