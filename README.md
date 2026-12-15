@@ -64,6 +64,7 @@ Internet
 | lg-thinq-exporter | — (métricas p/ Prometheus) | `monitoring` | — (4 instâncias: principal, quarto-bebe, sala, suite) |
 | Loki | https://loki.wccosta.com.br (gateway p/ push externo) | `monitoring` | Longhorn 20Gi (`longhorn-single`, 1 réplica) |
 | Alloy | — (coleta pods + syslog UDP NodePort **30514** p/ pfSense) | `monitoring` | DaemonSet nos 2 nodes |
+| [Wazuh 4.14.11](docs/wazuh.md) | https://192.168.50.31 | VM externa no VMware Workstation | NVMe virtual de 80 GiB, 50 GiB para `/var` |
 | PowerDNS | — | `dns` | Longhorn 2Gi (SQLite) — **desativado** |
 | Ollama / Open WebUI | https://ai.wccosta.com.br | `ollama` | Longhorn 20Gi+ — **desativado** |
 
@@ -283,6 +284,7 @@ Os ConfigMaps carregam automaticamente no Grafana via sidecar (`grafana_dashboar
 
 ## Manutenção
 
+- [Wazuh — instalação, agentes e operação](docs/wazuh.md) · [Avaliação CIS e triagem do Windows](docs/wazuh-avaliacoes.md)
 - [Log stack — Loki + Alloy (pfSense, Windows Server, AD/DNS)](docs/logstack.md)
 - [Atualizações Rocky Linux e monitoramento no Zabbix](docs/observability/rocky-patching-zabbix.md)
 - [Incidente de ingress após atualização do RKE2](docs/incidentes/2026-11-21-ingress-apos-upgrade-rke2.md)
