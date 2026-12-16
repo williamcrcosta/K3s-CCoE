@@ -286,6 +286,7 @@ Os ConfigMaps carregam automaticamente no Grafana via sidecar (`grafana_dashboar
 
 - [Wazuh — roadmap e checklist operacional](docs/wazuh-roadmap.md)
 - [Wazuh — instalação, agentes e operação](docs/wazuh.md) · [Avaliação CIS e triagem do Windows](docs/wazuh-avaliacoes.md)
+- [Incidente de IPv4 duplicado no Wazuh e recuperação da rede](docs/incidentes/2026-12-15-wazuh-conflito-ipv4.md)
 - [Log stack — Loki + Alloy (pfSense, Windows Server, AD/DNS)](docs/logstack.md)
 - [Atualizações Rocky Linux e monitoramento no Zabbix](docs/observability/rocky-patching-zabbix.md)
 - [Incidente de ingress após atualização do RKE2](docs/incidentes/2026-11-21-ingress-apos-upgrade-rke2.md)

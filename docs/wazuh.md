@@ -63,6 +63,8 @@ O VG `rlm_wazuh-01` tem 74 GiB e apenas 4 MiB livres segundo `vgs`. Os cerca de 
 
 ### Rede e diagnóstico DNS
 
+O endereço `192.168.50.31` está reservado no DHCP para o MAC da VM. Se a interface estiver conectada apenas por IPv6, consulte o [procedimento para conflito do endereço 192.168.50.31](incidentes/2026-12-15-wazuh-conflito-ipv4.md) antes de alterar o DNS.
+
 A VM alcançava o gateway e IPs externos, mas o DNF travava. A consulta AAAA a `packages.wazuh.com` pelo roteador expirou nas VMs 20 e 31. Na 31, `curl -4` retornou 200 enquanto a consulta normal falhou. Ignorar o DNS automático IPv6 sozinho não resolveu de forma consistente. Uma consulta A direta ao AdGuard também expirou inicialmente. A causa no encaminhamento do roteador não foi confirmada.
 
 O teste com [AdGuard Home](../ADGUARD_DNS.md) direto resolveu Grafana e ArgoCD para `192.168.50.21`, retornou HTTP 200 para o instalador e permitiu atualizar os metadados DNF. Mantivemos IPv6 e o gateway `192.168.50.254`. Configuração para persistir apenas no perfil da VM 31 (`192.168.50.31/24`), a conferir após reiniciar:

@@ -1,6 +1,6 @@
 # Wazuh — roadmap e checklist operacional
 
-Atualizado em 14/12/2026 · [Operação](wazuh.md) · [Avaliações](wazuh-avaliacoes.md) · [CIS 000](wazuh-cis-000.csv)
+Atualizado em 15/12/2026 · [Operação](wazuh.md) · [Avaliações](wazuh-avaliacoes.md) · [CIS 000](wazuh-cis-000.csv)
 
 O Wazuh permanece independente do Loki e do RKE2. A VM tem disponibilidade sob demanda. Registrar evidências e atualizar este checklist ao concluir cada etapa. Alinhar mudanças operacionais antes de executá-las. Manter credenciais, chaves privadas e arquivos de instalação fora do Git.
 
@@ -9,6 +9,7 @@ O Wazuh permanece independente do Loki e do RKE2. A VM tem disponibilidade sob d
 - [x] Validar serviços, agentes, ingestão recente, saúde do Indexer e regras ativas em 14/12.
 - [x] Registrar a rotação da senha inicial e a guarda segura confirmadas pelo responsável.
 - [x] Conferir permissões do arquivo de instalação e centralizar pendências.
+- [ ] Validar a reconexão dos agentes após o [conflito de IPv4](incidentes/2026-12-15-wazuh-conflito-ipv4.md) e conferir a persistência do IPv4 no próximo boot com a TV conectada.
 - [ ] Monitorar avisos de chave dos agentes 001 e 005. Se voltarem, correlacionar horários, origens e reconexões com os logs dos dois hosts.
 - [ ] Validar sessão alternativa por chave SSH e sudo antes de restringir root. Revisar necessidade de Cockpit e escopo do SSH.
 - [ ] Confirmar existência dos snapshots sugeridos `01-rocky10-base-pre-wazuh` e `02-wazuh-4.14.11-installed`.
