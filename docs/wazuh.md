@@ -209,3 +209,23 @@ Alertas locais em 539 MiB e arquivos brutos vazios. Confirmados `jsonout_output=
 | wazuh-alerts-4.x-2026.12.15 | 14.909 | 31,4 MiB |
 
 A mudança de data é compatível com UTC. Os índices cobrem frações de dia. A consulta ISM para `wazuh-alerts-*` retornou zero índices gerenciados. A [retenção dos índices](https://documentation.wazuh.com/current/user-manual/wazuh-indexer-cluster/index-lifecycle-management.html) permanece em estudo. Consultar o [checklist operacional](wazuh-roadmap.md) antes de planejar mudanças.
+
+### 15/12/2026 às 22h47–22h50 (Brasília)
+
+Após cerca de 30 minutos de uptime, ens160 tinha 192.168.50.31/24, gateway .254 e DNS .25. Regras ativas de 443 e 1514 conforme o desenho. Os quatro serviços estavam ativos e o Dashboard respondeu 302 na própria VM via IPv4. O teste externo e a persistência com a TV ligada continuam pendentes.
+
+Os quatro agentes externos tinham sessões TCP em 1514 nos IPs esperados. Às 22h47, os últimos alertas indexados eram de 22h16min59s (001), 22h26min53s (002), 22h16min52s (003) e 22h47min08s (005). Às 22h50, os últimos contatos tinham entre 11 e 16 segundos. A continuidade durante o incidente permanece desconhecida.
+
+O conector reportou falha ao sincronizar 003 às 22h17min12s. Houve inicializações bem-sucedidas até 22h17min40s. Há 453 registros de pacotes do 003, sem confirmação de atualização após a falha. O feed concluiu às 22h31min46s. Contadores events_dropped e discarded_count em zero na amostra.
+
+| Indicador | Medição |
+|---|---|
+| CPU | 97–99% ociosa em dois intervalos de um segundo |
+| RAM e swap | 3.220 MiB disponíveis e 5 MiB de swap usada |
+| Indexer | green, 29 shards ativos, zero não alocados, heap de 1 GiB com 38% em uso, fila de escrita e rejeições zeradas |
+| /var | 32% usados, 35 GiB disponíveis |
+| Filas vd, vd_updater e indexer | 12 GiB, 40 MiB e 1,5 GiB |
+| Dados do Indexer e alertas locais | 218 MiB e 336 MiB respectivamente |
+| Índices de alertas de 14, 15 e 16/12 UTC | 39,1 + 71,6 + 27,4 = 138,1 MiB. Nenhum gerenciado pelo ISM |
+
+A soma dos tamanhos cresceu 67,6 MiB entre amostras. Não usar como taxa diária sem medir horas ligadas, rotação local, atividade do Windows e picos do feed. Manter o dimensionamento durante a coleta. Ver [triagem do Windows](wazuh-avaliacoes.md).

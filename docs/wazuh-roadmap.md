@@ -9,12 +9,17 @@ O Wazuh permanece independente do Loki e do RKE2. A VM tem disponibilidade sob d
 - [x] Validar serviços, agentes, ingestão recente, saúde do Indexer e regras ativas em 14/12.
 - [x] Registrar a rotação da senha inicial e a guarda segura confirmadas pelo responsável.
 - [x] Conferir permissões do arquivo de instalação e centralizar pendências.
-- [ ] Validar a reconexão dos agentes após o [conflito de IPv4](incidentes/2026-12-15-wazuh-conflito-ipv4.md) e conferir a persistência do IPv4 no próximo boot com a TV conectada.
-- [ ] Monitorar avisos de chave dos agentes 001 e 005. Se voltarem, correlacionar horários, origens e reconexões com os logs dos dois hosts.
+- [x] Confirmar as quatro reconexões após o [conflito de IPv4](incidentes/2026-12-15-wazuh-conflito-ipv4.md) em 15/12.
+- [ ] Conferir a persistência do IPv4 no próximo boot com a TV conectada.
+- [ ] Correlacionar os 17 avisos de chave do 005 de 15/12 com o log do agente Windows e as interrupções da rede. Acompanhar também 001.
 - [ ] Validar sessão alternativa por chave SSH e sudo antes de restringir root. Revisar necessidade de Cockpit e escopo do SSH.
 - [ ] Confirmar existência dos snapshots sugeridos `01-rocky10-base-pre-wazuh` e `02-wazuh-4.14.11-installed`.
 
 ## P1 — Capacidade e retenção (próxima etapa)
+
+- [x] Coletar segunda amostra em 15/12 com JVM, filas e índices.
+- [ ] Validar a frequência de logons do PVE no Windows e a relação com CIFS antes de extrapolar o volume.
+- [ ] Confirmar atualização do inventário do 003 após aviso de sincronização.
 
 - [x] Registrar consumo inicial, parâmetros de arquivos brutos e ausência de índices de alertas gerenciados pelo ISM.
 - [ ] Medir por sete dias representativos. Registrar horas ligadas, agentes ativos, CPU, RAM, heap JVM, swap, filas, espaço em /var, alertas locais e tamanho dos índices. Separar picos do feed e inventário inicial.

@@ -96,3 +96,11 @@ Em 14/12 às 22h44, os agentes 001, 002, 003 e 005 estavam ativos. O diagnóstic
 Para cada achado, registrar data da coleta, agente, produto, pacote, versão instalada, CVE, severidade, condição apontada pelo scanner, aviso do fornecedor e decisão. No Rocky, conferir também a revisão do RPM e eventuais correções retroportadas. Distinguir inventário desatualizado, produto não afetado e correção confirmada. Para exceções, registrar justificativa, responsável e prazo de revisão.
 
 Manter Steam e Python em investigação até comparar o inventário renovado com as evidências por componente e CVE. Tratar o pip residual da Store separadamente do Python global. Nenhuma supressão foi aprovada.
+
+## 15/12/2026 — volume do Windows e reconexões
+
+Às 22h47, o 005 respondeu por 67.553 dos 68.345 alertas somados nas cinco consultas por ID (98,8%). A consulta posterior das 22h50 encontrou 33.964 registros da regra 92657 e 32.999 da 60137 (logoff). Os totais mudam com a ingestão.
+
+Em nova agregação, todos os 34.068 registros da 92657 no 005 tinham origem PVE (192.168.50.250), evento 4624 e tipo 3. A [Microsoft](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624) classifica o tipo 3 como rede e o 10 como interativo remoto. A descrição da regra por si só não confirma RDP nem abuso de credenciais. Comparar horários e frequência com o acesso ao compartilhamento CIFS de backup descrito no README e com eventos de compartilhamento do Windows, se disponíveis. Sem supressão.
+
+O ossec.log atual continha 17 avisos de chave em uso para 005 entre 20h16min09s e 20h46min08s, antes do boot das 22h16. Nenhuma repetição observada desde esse boot até 22h50. Conferir o log do agente nos mesmos horários antes de atribuir causa.

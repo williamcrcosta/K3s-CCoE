@@ -1,6 +1,6 @@
 # 15/12/2026 — Conflito de IPv4 no servidor Wazuh
 
-**Acesso restabelecido.** A VM `wazuh-01` ficou sem o endereço `192.168.50.31/24` porque outro dispositivo respondia por ele. O operador identificou o dispositivo e confirmou a recuperação. O operador também confirmou a reserva DHCP de `192.168.50.31` para o MAC da VM. Falta validar a reconexão dos agentes.
+**Acesso restabelecido.** A VM `wazuh-01` ficou sem o endereço `192.168.50.31/24` porque outro dispositivo respondia por ele. O operador identificou o dispositivo e confirmou a recuperação. O operador também confirmou a reserva DHCP de `192.168.50.31` para o MAC da VM. Às 22h47, os quatro agentes externos estavam ativos com sessões TCP em 1514 e alertas indexados após o boot. Ver [medições](../wazuh.md).
 
 ## Impacto e causa
 
@@ -66,6 +66,6 @@ ping -c 3 192.168.50.254
 ## Prevenção e validação
 
 - [x] Reservar `192.168.50.31` no DHCP para o MAC da interface `ens160` da VM Wazuh.
-- [ ] Confirmar que os agentes ligados voltaram ao estado `Active` e enviam eventos recentes.
+- [x] Confirmar que os agentes ligados voltaram ao estado `Active` e enviam eventos recentes.
 - [ ] Conferir também os IPs estáticos de RKE2, AdGuard e PostgreSQL antes de alterar a faixa.
 - [ ] No próximo ciclo normal de desligamento e inicialização da VM, validar a persistência do IPv4 com a TV conectada.
