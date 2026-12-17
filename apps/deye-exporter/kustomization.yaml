@@ -7,11 +7,13 @@ resources:
   - service.yaml
   - servicemonitor.yaml
   - history.yaml
+  - weather.yaml
 
 configMapGenerator:
   - name: deye-history-code
     namespace: monitoring
     files:
       - history.py
+      - weather.py
     options:
       disableNameSuffixHash: true

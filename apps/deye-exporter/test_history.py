@@ -47,3 +47,25 @@ class History(unittest.TestCase):
                 self.assertEqual(result.rowcount, changed)
             self.assertEqual(db.execute("SELECT production_kwh FROM public.solar_daily_production ORDER BY production_date").fetchall(),
                              [(5,), (7,)])
+
+            import weather
+            db.execute("RESET ROLE")
+            db.execute("CREATE ROLE solar_ingest; CREATE ROLE solar_grafana")
+            for _ in range(2):
+                db.execute(migration.with_name("deye-management.sql").read_text())
+            db.execute("SET ROLE deye_writer")
+            for src, count in [('forecast', 1), ('archive', 1), ('forecast', 0), ('archive', 0)]:
+                self.assertEqual(db.execute(weather.INSERT,
+                    (date(2020, 1, 1), 5, 20, 0, 30, src)).rowcount, count)
+            db.execute("""INSERT INTO solar_weather(day,tilted_kwh_m2,temp_c,rain_mm,cloud_pct,source)
+                SELECT d::date,5,20,0,30,'archive' FROM generate_series(
+                '2020-01-02'::timestamp,'2024-12-31','1 day') d""")
+            db.execute("RESET ROLE")
+            db.execute("""INSERT INTO solar_service(device_sn,day,kind)
+                VALUES ('2405054309','2024-01-15','limpeza completa')""")
+            db.execute("""INSERT INTO solar_daily_production(device_sn,production_date,production_kwh)
+                SELECT '2405054309', '2024-01-15'::date+n, 10 FROM unnest(array[-2,-1,0,1,31]) n""")
+            db.execute("SET ROLE solar_grafana")
+            self.assertEqual(db.execute("SELECT count(*), round(sum(target_kwh)) FROM solar_targets").fetchone(),
+                             (12, 5760))
+            self.assertEqual(db.execute("SELECT distance FROM solar_cleaning_pairs").fetchall(), [(1,)])

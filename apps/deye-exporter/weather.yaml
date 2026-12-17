@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: deye-weather
+  namespace: monitoring
+spec:
+  suspend: false
+  schedule: "35 6,18 * * *"
+  timeZone: America/Sao_Paulo
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1200
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          volumes:
+            - name: code
+              configMap:
+                name: deye-history-code
+          containers:
+            - name: weather
+              # Reuse the pinned Python/psycopg runtime, running only weather.py.
+              image: ghcr.io/williamcrcosta/lg-thinq-exporter@sha256:3ce2c5f9b63a41d518446f854d6b5439109b9d1c3cdf85ff12c00a8477e0ee5e
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-u", "/history/weather.py"]
+              volumeMounts:
+                - name: code
+                  mountPath: /history
+                  readOnly: true
+              env:
+                - name: DEYE_PG_DSN
+                  valueFrom:
+                    secretKeyRef:
+                      name: deye-postgres
+                      key: dsn
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 32Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
