@@ -6,6 +6,18 @@ Para o único inversor monitorado, `DEVICE_SN=2405054309` corresponde à chave n
 
 A rotina preserva zeros válidos, ignora valores inválidos e deixa dias sem amostras em aberto. Se ontem estiver ausente, o Job sinaliza falha após salvar os outros dias válidos. Reexecuções só aumentam valores da origem `deye_modbus`. Registros importados, inclusive de origem nula, permanecem intactos. Após sete dias, a recuperação exige uma carga retroativa ou importação externa.
 
+## Como ler as comparações
+
+A variação semanal compara cada um dos sete dias encerrados com a mesma data sete dias antes. Entram no percentual apenas pares com duas medições. O cartão de dias comparáveis mostra a cobertura. Se o total de referência for zero ou faltar, a variação fica sem base. O total semanal usa todas as leituras disponíveis da semana atual, mesmo sem par anterior.
+
+O mapa horário mostra as últimas 24 horas na primeira linha. Cada linha seguinte recua um dia. Use o intervalo relativo padrão, pois períodos absolutos podem substituir o intervalo do painel. Cada célula resume os 60 minutos anteriores ao horário indicado e exige ao menos 45 amostras válidas de um minuto. Espaços vazios representam falta de cobertura.
+
+O mapa mostra a potência média em watts com as duas entradas somadas. A divisão entre PV1 e PV2 usa apenas instantes com potência total positiva. Uma entrada sem produção pode estar sem uso. O cartão de comunicação diferencia ausência de sinal entre 20h e 5h (UTC−3) pelo horário, sem atribuir uma causa à interrupção.
+
+A curva diária usa a média dos 30 dias anteriores a cada data, exigindo ao menos sete dias medidos. A projeção usa a média dos dias encerrados com leitura no mês corrente multiplicada pelo número de dias do mês. Só aparece após sete dias medidos. Lacunas e mudanças de clima afetam essa estimativa.
+
+A tarifa em R$/kWh aceita vírgula ou ponto. O valor bruto multiplica a energia medida pela tarifa informada. Não calcula economia, créditos ou compensação na fatura. O campo vazio ou inválido deixa o valor sem estimativa.
+
 ## Como interpretar a ausência de leituras à noite
 
 Nesta instalação, o inversor costuma parar de responder quando a geração solar termina. Se houver uma leitura válida na janela de fim de dia, o silêncio durante a madrugada é esperado. Se o inversor desligar antes das 18h, a rotina pode deixar o dia sem registro mesmo que tenha havido geração. Uma interrupção durante a geração pode resultar em um total parcial. Compare o contador diário no Prometheus com o SOLARMAN antes de corrigir o histórico.

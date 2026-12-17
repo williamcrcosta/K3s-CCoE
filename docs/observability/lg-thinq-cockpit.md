@@ -2,6 +2,18 @@
 
 O [ConfigMap do dashboard](../../infra/monitoring-dashboards/grafana-dashboard-lg-thinq.yaml) segue o provisionamento do Cockpit Deye. O seletor **Aparelho** lista os dispositivos com histórico no PostgreSQL e usa um nome fixo por dispositivo. Mantenha esse mesmo nome no Prometheus e no PostgreSQL.
 
+## Como ler as comparações
+
+A variação semanal compara cada um dos sete dias encerrados com a mesma data sete dias antes. Entram no percentual apenas pares com duas medições. O cartão de dias comparáveis mostra a cobertura. Se o total de referência for zero ou faltar, a variação fica sem base. O total semanal usa todas as leituras disponíveis da semana atual, mesmo sem par anterior.
+
+O mapa horário mostra as últimas 24 horas na primeira linha. Cada linha seguinte recua um dia. Use o intervalo relativo padrão, pois períodos absolutos podem substituir o intervalo do painel. Cada célula resume os 60 minutos anteriores ao horário indicado e exige ao menos 45 amostras válidas de um minuto. Espaços vazios representam falta de cobertura.
+
+O mapa mostra minutos em estado ligado para o aparelho selecionado. O gráfico diário soma minutos ligados por ambiente e divide por 60. Só inclui dias encerrados em São Paulo com pelo menos 1.368 minutos observados (95%). A leitura de estado deve ter menos de dois minutos. Esses tempos medem o aparelho ligado, inclusive em espera do compressor.
+
+O ranking compara a energia dos últimos sete dias encerrados. Confira a coluna de cobertura. A tendência de 12 meses agrega apenas leituras diárias e pode ser parcial. Consulte também o resumo mensal para totais importados do aplicativo.
+
+A tarifa em R$/kWh aceita vírgula ou ponto. O custo do aparelho é a energia medida multiplicada pela tarifa informada. O campo vazio ou inválido deixa os custos sem estimativa.
+
 ## Contrato do exporter
 
 Todas as métricas abaixo usam o rótulo `device`. Inicialize os indicadores de sucesso em zero por aparelho configurado até a primeira consulta bem-sucedida. Use o endpoint de leitura do ThinQ e um Secret para a credencial.

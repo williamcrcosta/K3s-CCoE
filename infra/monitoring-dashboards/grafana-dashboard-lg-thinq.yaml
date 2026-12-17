@@ -20,7 +20,7 @@ data:
         "energia"
       ],
       "schemaVersion": 42,
-      "version": 9,
+      "version": 10,
       "refresh": "1m",
       "time": {
         "from": "now-7d/d",
@@ -55,6 +55,19 @@ data:
             "multi": false,
             "includeAll": false,
             "options": []
+          },
+          {
+            "type": "textbox",
+            "name": "tarifa",
+            "label": "Tarifa (R$/kWh)",
+            "query": "",
+            "current": {
+              "text": "",
+              "value": ""
+            },
+            "options": [],
+            "hide": 0,
+            "skipUrlSync": true
           }
         ]
       },
@@ -993,17 +1006,538 @@ data:
           "description": "Verde indica ligado, cinza indica desligado. Lacunas indicam falta de leitura recente. Cada linha representa um aparelho."
         },
         {
+          "id": 29,
+          "title": "$device · minutos de uso por hora",
+          "type": "status-history",
+          "gridPos": {
+            "x": 0,
+            "y": 28,
+            "w": 24,
+            "h": 10
+          },
+          "description": "Cada linha recua 24 h em relação à de cima. O horário indica o fim da hora observada. Células vazias indicam menos de 45 minutos válidos. Use o intervalo relativo padrão para mostrar 24 h por linha.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m]) and (count_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m]) >= 45)",
+              "legendFormat": "Últimas 24 h",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 1d) and (count_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 1d) >= 45)",
+              "legendFormat": "−1 d",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 2d) and (count_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 2d) >= 45)",
+              "legendFormat": "−2 d",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 3d) and (count_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 3d) >= 45)",
+              "legendFormat": "−3 d",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            },
+            {
+              "refId": "E",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 4d) and (count_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 4d) >= 45)",
+              "legendFormat": "−4 d",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            },
+            {
+              "refId": "F",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 5d) and (count_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 5d) >= 45)",
+              "legendFormat": "−5 d",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            },
+            {
+              "refId": "G",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 6d) and (count_over_time((max(lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 120)))[1h:1m] offset 6d) >= 45)",
+              "legendFormat": "−6 d",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "min": 0,
+              "color": {
+                "mode": "continuous-BlPu"
+              },
+              "unit": "suffix: min",
+              "decimals": 0,
+              "custom": {
+                "fillOpacity": 90,
+                "lineWidth": 0,
+                "spanNulls": false
+              },
+              "max": 60
+            },
+            "overrides": []
+          },
+          "options": {
+            "showValue": "auto",
+            "rowHeight": 0.88,
+            "colWidth": 0.94,
+            "legend": {
+              "showLegend": false
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "timeFrom": "24h",
+          "interval": "1h",
+          "maxDataPoints": 500
+        },
+        {
+          "id": 30,
+          "title": "Horas de uso observadas · por dia",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 38,
+            "w": 24,
+            "h": 9
+          },
+          "description": "Minutos com estado ligado divididos por 60, no dia de São Paulo. Cada ponto representa um aparelho ao longo do dia, posicionado ao meio-dia. Oculta dias com menos de 95% de cobertura. Minutos sem dados não são extrapolados.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(sum_over_time((max(lg_thinq_power_on{device=\"AR - Office\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Office\"} < 120)))[24h:1m] offset -12h) / 60) and (count_over_time((max(lg_thinq_power_on{device=\"AR - Office\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Office\"} < 120)))[24h:1m] offset -12h) >= 1368) and on() (hour() == 15) and on() (vector(time()+43200) <= ${__to:date:seconds})",
+              "legendFormat": "Office",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(sum_over_time((max(lg_thinq_power_on{device=\"AR - Sala\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Sala\"} < 120)))[24h:1m] offset -12h) / 60) and (count_over_time((max(lg_thinq_power_on{device=\"AR - Sala\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Sala\"} < 120)))[24h:1m] offset -12h) >= 1368) and on() (hour() == 15) and on() (vector(time()+43200) <= ${__to:date:seconds})",
+              "legendFormat": "Sala",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(sum_over_time((max(lg_thinq_power_on{device=\"AR - Quarto do bebê\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Quarto do bebê\"} < 120)))[24h:1m] offset -12h) / 60) and (count_over_time((max(lg_thinq_power_on{device=\"AR - Quarto do bebê\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Quarto do bebê\"} < 120)))[24h:1m] offset -12h) >= 1368) and on() (hour() == 15) and on() (vector(time()+43200) <= ${__to:date:seconds})",
+              "legendFormat": "Quarto do bebê",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(sum_over_time((max(lg_thinq_power_on{device=\"AR - Suíte\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Suíte\"} < 120)))[24h:1m] offset -12h) / 60) and (count_over_time((max(lg_thinq_power_on{device=\"AR - Suíte\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Suíte\"} < 120)))[24h:1m] offset -12h) >= 1368) and on() (hour() == 15) and on() (vector(time()+43200) <= ${__to:date:seconds})",
+              "legendFormat": "Suíte",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "interval": "1h"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "unit": "suffix: h",
+              "decimals": 1,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "pointSize": 8,
+                "showPoints": "always",
+                "spanNulls": 90000000
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Office"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52B6F6"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Sala"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#F5B84B"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Quarto do bebê"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#39C7A6"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Suíte"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B19AFA"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "sum",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "timeFrom": "7d/d",
+          "interval": "1h"
+        },
+        {
           "id": 10,
           "type": "row",
           "title": "$device · consumo de energia",
           "collapsed": false,
           "gridPos": {
             "x": 0,
-            "y": 28,
+            "y": 47,
             "w": 24,
             "h": 1
           },
           "panels": []
+        },
+        {
+          "id": 31,
+          "title": "$device · 7 dias",
+          "type": "stat",
+          "gridPos": {
+            "x": 0,
+            "y": 48,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Soma das leituras disponíveis nos últimos sete dias completos, independentemente do filtro de tempo.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "${lg_postgres}"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "${lg_postgres}"
+              },
+              "refId": "A",
+              "rawSql": "WITH leituras AS (\n SELECT day AS dia, energy_wh/1000.0 AS kwh FROM public.lg_thinq_daily_energy WHERE device=${device:sqlstring}\n AND day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-14 AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date\n), pares AS (\n SELECT a.dia, a.kwh, b.kwh AS anterior FROM leituras a\n LEFT JOIN leituras b ON b.dia=a.dia-7 WHERE a.dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7\n)\nSELECT sum(kwh) AS \"Energia\" FROM pares",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              },
+              "unit": "kwatth",
+              "decimals": 2
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 32,
+          "title": "Variação semanal",
+          "type": "stat",
+          "gridPos": {
+            "x": 6,
+            "y": 48,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Compara os últimos sete dias encerrados aos sete anteriores, somente nos dias com leitura nas duas semanas. Sem referência positiva, a variação fica em branco.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "${lg_postgres}"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "${lg_postgres}"
+              },
+              "refId": "A",
+              "rawSql": "WITH leituras AS (\n SELECT day AS dia, energy_wh/1000.0 AS kwh FROM public.lg_thinq_daily_energy WHERE device=${device:sqlstring}\n AND day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-14 AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date\n), pares AS (\n SELECT a.dia, a.kwh, b.kwh AS anterior FROM leituras a\n LEFT JOIN leituras b ON b.dia=a.dia-7 WHERE a.dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7\n)\nSELECT 100*(sum(kwh) FILTER (WHERE anterior IS NOT NULL) / nullif(sum(anterior),0) - 1) AS \"Variação\" FROM pares",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Sem base",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
+              },
+              "unit": "percent",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 33,
+          "title": "Dias comparáveis · de 7",
+          "type": "stat",
+          "gridPos": {
+            "x": 12,
+            "y": 48,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Compara os últimos sete dias encerrados aos sete anteriores, somente nos dias com leitura nas duas semanas. Sem referência positiva, a variação fica em branco.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "${lg_postgres}"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "${lg_postgres}"
+              },
+              "refId": "A",
+              "rawSql": "WITH leituras AS (\n SELECT day AS dia, energy_wh/1000.0 AS kwh FROM public.lg_thinq_daily_energy WHERE device=${device:sqlstring}\n AND day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-14 AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date\n), pares AS (\n SELECT a.dia, a.kwh, b.kwh AS anterior FROM leituras a\n LEFT JOIN leituras b ON b.dia=a.dia-7 WHERE a.dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7\n)\nSELECT count(anterior) AS \"Pares\" FROM pares",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#B19AFA"
+              },
+              "unit": "short",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 34,
+          "title": "Custo estimado · 7 dias",
+          "type": "stat",
+          "gridPos": {
+            "x": 18,
+            "y": 48,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Consumo diário do aparelho selecionado multiplicado pela tarifa informada. Não inclui parcelas fixas. Soma apenas dias disponíveis. Preencha Tarifa com vírgula ou ponto.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "${lg_postgres}"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "${lg_postgres}"
+              },
+              "refId": "A",
+              "rawSql": "WITH leituras AS (\n SELECT day AS dia, energy_wh/1000.0 AS kwh FROM public.lg_thinq_daily_energy WHERE device=${device:sqlstring}\n AND day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-14 AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date\n), pares AS (\n SELECT a.dia, a.kwh, b.kwh AS anterior FROM leituras a\n LEFT JOIN leituras b ON b.dia=a.dia-7 WHERE a.dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7\n)\nSELECT sum(kwh) * (CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,6})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) AS \"Valor\" FROM pares",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Sem estimativa",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#F5B84B"
+              },
+              "unit": "prefix:R$ ",
+              "decimals": 2
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
         },
         {
           "id": 11,
@@ -1011,7 +1545,7 @@ data:
           "type": "stat",
           "gridPos": {
             "x": 0,
-            "y": 29,
+            "y": 52,
             "w": 6,
             "h": 4
           },
@@ -1064,7 +1598,7 @@ data:
           "type": "stat",
           "gridPos": {
             "x": 6,
-            "y": 29,
+            "y": 52,
             "w": 6,
             "h": 4
           },
@@ -1117,7 +1651,7 @@ data:
           "type": "stat",
           "gridPos": {
             "x": 12,
-            "y": 29,
+            "y": 52,
             "w": 6,
             "h": 4
           },
@@ -1164,7 +1698,7 @@ data:
           "type": "stat",
           "gridPos": {
             "x": 18,
-            "y": 29,
+            "y": 52,
             "w": 6,
             "h": 4
           },
@@ -1212,7 +1746,7 @@ data:
           "type": "timeseries",
           "gridPos": {
             "x": 0,
-            "y": 33,
+            "y": 56,
             "w": 15,
             "h": 9
           },
@@ -1321,7 +1855,7 @@ data:
           "type": "table",
           "gridPos": {
             "x": 15,
-            "y": 33,
+            "y": 56,
             "w": 9,
             "h": 9
           },
@@ -1393,7 +1927,7 @@ data:
           "type": "timeseries",
           "gridPos": {
             "x": 0,
-            "y": 42,
+            "y": 65,
             "w": 24,
             "h": 9
           },
@@ -1514,13 +2048,161 @@ data:
           "description": "As linhas mostram cada ambiente no mesmo intervalo, independentemente do seletor. Um ponto isolado indica um dia com leitura entre lacunas."
         },
         {
+          "id": 35,
+          "title": "Consumo e custo por ambiente · últimos 7 dias completos",
+          "type": "table",
+          "gridPos": {
+            "x": 0,
+            "y": 74,
+            "w": 24,
+            "h": 6
+          },
+          "description": "Ranking por consumo medido nos sete dias anteriores. Confira a cobertura antes de comparar. Custo calculado pela tarifa informada.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "${lg_postgres}"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "${lg_postgres}"
+              },
+              "refId": "A",
+              "rawSql": "SELECT device AS \"Ambiente\", count(*) AS \"Dias de 7\",\n sum(energy_wh)/1000.0 AS \"Consumo\", sum(energy_wh)/1000.0 * (CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,6})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) AS \"Custo estimado\"\nFROM public.lg_thinq_daily_energy\nWHERE day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7 AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date\nGROUP BY device ORDER BY sum(energy_wh) DESC, device",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Consumo"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "kwatth"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#39C7A6"
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "gauge",
+                      "mode": "gradient",
+                      "valueDisplayMode": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Custo estimado"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "prefix:R$ "
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          }
+        },
+        {
+          "id": 36,
+          "title": "$device · tendência mensal",
+          "type": "barchart",
+          "gridPos": {
+            "x": 0,
+            "y": 80,
+            "w": 24,
+            "h": 9
+          },
+          "description": "Doze meses até o atual. As barras somam os dias medidos. Meses incompletos são parciais. A tabela de resumo também inclui importações mensais quando disponíveis.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "${lg_postgres}"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "${lg_postgres}"
+              },
+              "refId": "A",
+              "rawSql": "WITH meses AS (\n SELECT generate_series(date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)-interval '11 months',\n date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp), interval '1 month') AS mes\n)\nSELECT to_char(mes,'MM/YY') AS \"Mês\", sum(energy_wh)/1000.0 AS \"Consumo\"\nFROM meses LEFT JOIN public.lg_thinq_daily_energy ON day>=mes AND day<mes+interval '1 month'\n AND day<(now() AT TIME ZONE 'America/Sao_Paulo')::date AND device=${device:sqlstring}\nGROUP BY mes ORDER BY mes",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "min": 0,
+              "unit": "kwatth",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "xField": "Mês",
+            "orientation": "vertical",
+            "showValue": "auto",
+            "barWidth": 0.8,
+            "groupWidth": 0.75,
+            "barRadius": 0.15,
+            "stacking": "none",
+            "legend": {
+              "showLegend": false
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          }
+        },
+        {
           "id": 17,
           "type": "row",
           "title": "$device · diagnóstico",
           "collapsed": true,
           "gridPos": {
             "x": 0,
-            "y": 51,
+            "y": 89,
             "w": 24,
             "h": 1
           },
@@ -1531,7 +2213,7 @@ data:
               "type": "table",
               "gridPos": {
                 "x": 0,
-                "y": 52,
+                "y": 90,
                 "w": 24,
                 "h": 5
               },
@@ -1599,7 +2281,7 @@ data:
               "type": "stat",
               "gridPos": {
                 "x": 0,
-                "y": 57,
+                "y": 95,
                 "w": 6,
                 "h": 4
               },
@@ -1646,7 +2328,7 @@ data:
               "type": "stat",
               "gridPos": {
                 "x": 6,
-                "y": 57,
+                "y": 95,
                 "w": 6,
                 "h": 4
               },
@@ -1693,7 +2375,7 @@ data:
               "type": "stat",
               "gridPos": {
                 "x": 12,
-                "y": 57,
+                "y": 95,
                 "w": 6,
                 "h": 4
               },
@@ -1760,7 +2442,7 @@ data:
               "type": "stat",
               "gridPos": {
                 "x": 18,
-                "y": 57,
+                "y": 95,
                 "w": 6,
                 "h": 4
               },
@@ -1822,6 +2504,17 @@ data:
               }
             }
           ]
+        }
+      ],
+      "links": [
+        {
+          "type": "link",
+          "title": "Geração solar",
+          "url": "/d/deye-solar-cockpit-noc/deye-solar-c2b7-cockpit-noc",
+          "keepTime": false,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "dashboard"
         }
       ]
     }
