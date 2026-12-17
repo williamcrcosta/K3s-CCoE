@@ -16,7 +16,7 @@ O mapa mostra a potência média em watts com as duas entradas somadas. A divis�
 
 A curva diária usa a média dos 30 dias anteriores a cada data, exigindo ao menos sete dias medidos. A projeção usa a média dos dias encerrados com leitura no mês corrente multiplicada pelo número de dias do mês. Só aparece após sete dias medidos. Lacunas e mudanças de clima afetam essa estimativa.
 
-A tarifa em R$/kWh aceita vírgula ou ponto. O valor bruto multiplica a energia medida pela tarifa informada. Não calcula economia, créditos ou compensação na fatura. O campo vazio ou inválido deixa o valor sem estimativa.
+A tarifa padrão de R$ 0,96526450/kWh corresponde à soma de TUSD e TE de consumo com tributos de novembro de 2026. O campo **Tarifa** aceita vírgula ou ponto e até oito casas decimais. Atualize a referência quando a tarifa mudar. O valor bruto multiplica a energia medida pela tarifa informada. Não calcula economia, créditos ou compensação na fatura. O campo vazio ou inválido deixa o valor sem estimativa.
 
 ## Como interpretar a ausência de leituras à noite
 

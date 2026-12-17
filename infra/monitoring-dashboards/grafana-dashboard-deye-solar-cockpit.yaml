@@ -23,7 +23,7 @@ data:
       ],
       "timezone": "America/Sao_Paulo",
       "schemaVersion": 42,
-      "version": 4,
+      "version": 5,
       "editable": true,
       "graphTooltip": 1,
       "liveNow": true,
@@ -80,10 +80,11 @@ data:
             "type": "textbox",
             "name": "tarifa",
             "label": "Tarifa (R$/kWh)",
-            "query": "",
+            "description": "TE + TUSD de consumo com tributos, referência de novembro de 2026. Ajuste conforme a fatura.",
+            "query": "0,96526450",
             "current": {
-              "text": "",
-              "value": ""
+              "text": "0,96526450",
+              "value": "0,96526450"
             },
             "options": [],
             "hide": 0,
@@ -1361,7 +1362,7 @@ data:
                 "uid": "cg1y9v0o3durkf"
               },
               "refId": "A",
-              "rawSql": "WITH leituras AS (\n SELECT production_date AS dia, production_kwh AS kwh FROM public.solar_daily_production WHERE device_sn='2405054309'\n AND production_date >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-14 AND production_date < (now() AT TIME ZONE 'America/Sao_Paulo')::date\n), pares AS (\n SELECT a.dia, a.kwh, b.kwh AS anterior FROM leituras a\n LEFT JOIN leituras b ON b.dia=a.dia-7 WHERE a.dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7\n)\nSELECT sum(kwh) * (CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,6})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) AS \"Valor\" FROM pares",
+              "rawSql": "WITH leituras AS (\n SELECT production_date AS dia, production_kwh AS kwh FROM public.solar_daily_production WHERE device_sn='2405054309'\n AND production_date >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-14 AND production_date < (now() AT TIME ZONE 'America/Sao_Paulo')::date\n), pares AS (\n SELECT a.dia, a.kwh, b.kwh AS anterior FROM leituras a\n LEFT JOIN leituras b ON b.dia=a.dia-7 WHERE a.dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7\n)\nSELECT sum(kwh) * (CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,8})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) AS \"Valor\" FROM pares",
               "format": "table",
               "rawQuery": true,
               "editorMode": "code"

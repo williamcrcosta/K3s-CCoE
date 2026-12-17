@@ -20,7 +20,7 @@ data:
         "energia"
       ],
       "schemaVersion": 42,
-      "version": 10,
+      "version": 11,
       "refresh": "1m",
       "time": {
         "from": "now-7d/d",
@@ -60,10 +60,11 @@ data:
             "type": "textbox",
             "name": "tarifa",
             "label": "Tarifa (R$/kWh)",
-            "query": "",
+            "description": "TE + TUSD de consumo com tributos, referência de novembro de 2026. Ajuste conforme a fatura.",
+            "query": "0,96526450",
             "current": {
-              "text": "",
-              "value": ""
+              "text": "0,96526450",
+              "value": "0,96526450"
             },
             "options": [],
             "hide": 0,
@@ -1507,7 +1508,7 @@ data:
                 "uid": "${lg_postgres}"
               },
               "refId": "A",
-              "rawSql": "WITH leituras AS (\n SELECT day AS dia, energy_wh/1000.0 AS kwh FROM public.lg_thinq_daily_energy WHERE device=${device:sqlstring}\n AND day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-14 AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date\n), pares AS (\n SELECT a.dia, a.kwh, b.kwh AS anterior FROM leituras a\n LEFT JOIN leituras b ON b.dia=a.dia-7 WHERE a.dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7\n)\nSELECT sum(kwh) * (CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,6})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) AS \"Valor\" FROM pares",
+              "rawSql": "WITH leituras AS (\n SELECT day AS dia, energy_wh/1000.0 AS kwh FROM public.lg_thinq_daily_energy WHERE device=${device:sqlstring}\n AND day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-14 AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date\n), pares AS (\n SELECT a.dia, a.kwh, b.kwh AS anterior FROM leituras a\n LEFT JOIN leituras b ON b.dia=a.dia-7 WHERE a.dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7\n)\nSELECT sum(kwh) * (CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,8})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) AS \"Valor\" FROM pares",
               "format": "table",
               "rawQuery": true,
               "editorMode": "code"
@@ -2069,7 +2070,7 @@ data:
                 "uid": "${lg_postgres}"
               },
               "refId": "A",
-              "rawSql": "SELECT device AS \"Ambiente\", count(*) AS \"Dias de 7\",\n sum(energy_wh)/1000.0 AS \"Consumo\", sum(energy_wh)/1000.0 * (CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,6})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) AS \"Custo estimado\"\nFROM public.lg_thinq_daily_energy\nWHERE day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7 AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date\nGROUP BY device ORDER BY sum(energy_wh) DESC, device",
+              "rawSql": "SELECT device AS \"Ambiente\", count(*) AS \"Dias de 7\",\n sum(energy_wh)/1000.0 AS \"Consumo\", sum(energy_wh)/1000.0 * (CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,8})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) AS \"Custo estimado\"\nFROM public.lg_thinq_daily_energy\nWHERE day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-7 AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date\nGROUP BY device ORDER BY sum(energy_wh) DESC, device",
               "format": "table",
               "rawQuery": true,
               "editorMode": "code"

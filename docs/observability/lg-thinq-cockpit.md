@@ -12,7 +12,7 @@ O mapa mostra minutos em estado ligado para o aparelho selecionado. O gráfico d
 
 O ranking compara a energia dos últimos sete dias encerrados. Confira a coluna de cobertura. A tendência de 12 meses agrega apenas leituras diárias e pode ser parcial. Consulte também o resumo mensal para totais importados do aplicativo.
 
-A tarifa em R$/kWh aceita vírgula ou ponto. O custo do aparelho é a energia medida multiplicada pela tarifa informada. O campo vazio ou inválido deixa os custos sem estimativa.
+A tarifa padrão de R$ 0,96526450/kWh corresponde à soma de TUSD e TE de consumo com tributos de novembro de 2026. O campo **Tarifa** aceita vírgula ou ponto e até oito casas decimais. Atualize a referência quando a tarifa mudar. O custo do aparelho é a energia medida multiplicada pela tarifa informada. O campo vazio ou inválido deixa os custos sem estimativa.
 
 ## Contrato do exporter
 
