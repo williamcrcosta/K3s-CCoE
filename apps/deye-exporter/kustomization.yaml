@@ -6,3 +6,12 @@ resources:
   - deployment.yaml
   - service.yaml
   - servicemonitor.yaml
+  - history.yaml
+
+configMapGenerator:
+  - name: deye-history-code
+    namespace: monitoring
+    files:
+      - history.py
+    options:
+      disableNameSuffixHash: true

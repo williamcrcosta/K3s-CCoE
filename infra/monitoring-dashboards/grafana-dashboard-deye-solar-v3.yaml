@@ -7,21 +7,21 @@ metadata:
     grafana_dashboard: '1'
 data:
   deye-solar-v3.json: "{\n  \"id\": null,\n  \"uid\": \"deye-solar-homelab-v3\",\n  \"title\": \"DEYE Solar Analytics V3 |\
-    \ Histórico + Tempo Real\",\n  \"description\": \"SOLARMAN histórico importado até 21/10/2026 no PostgreSQL; telemetria\
+    \ Histórico + Tempo Real\",\n  \"description\": \"Histórico de geração no PostgreSQL; telemetria\
     \ ao vivo via Prometheus. Ausência de dados não significa geração zero. Consumo e rede não validados.\",\n  \"tags\":\
     \ [\n    \"deye\",\n    \"solar\",\n    \"homelab\",\n    \"v3\",\n    \"postgresql\",\n    \"prometheus\"\n  ],\n  \"\
     timezone\": \"America/Sao_Paulo\",\n  \"schemaVersion\": 42,\n  \"version\": 1,\n  \"refresh\": \"5m\",\n  \"time\": {\n\
     \    \"from\": \"now-2y\",\n    \"to\": \"now\"\n  },\n  \"panels\": [\n    {\n      \"id\": 101,\n      \"title\": \"\
     01 | Histórico consolidado — SOLARMAN\",\n      \"type\": \"row\",\n      \"gridPos\": {\n        \"x\": 0,\n        \"\
     y\": 0,\n        \"w\": 24,\n        \"h\": 1\n      },\n      \"collapsed\": false,\n      \"panels\": []\n    },\n \
-    \   {\n      \"id\": 102,\n      \"title\": \"Produção total importada\",\n      \"type\": \"stat\",\n      \"datasource\"\
+    \   {\n      \"id\": 102,\n      \"title\": \"Produção total registrada\",\n      \"type\": \"stat\",\n      \"datasource\"\
     : {\n        \"type\": \"postgres\",\n        \"uid\": \"cg1y9v0o3durkf\"\n      },\n      \"gridPos\": {\n        \"\
     x\": 0,\n        \"y\": 1,\n        \"w\": 6,\n        \"h\": 4\n      },\n      \"targets\": [\n        {\n         \
     \ \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"postgres\",\n            \"uid\": \"cg1y9v0o3durkf\"\
     \n          },\n          \"rawSql\": \"SELECT COALESCE(SUM(production_kwh),0) AS \\\"Total (kWh)\\\" FROM public.solar_daily_production\
     \ WHERE device_sn='2405054309';\",\n          \"format\": \"table\",\n          \"editorMode\": \"code\"\n        }\n\
     \      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"kwatth\"\n        },\n        \"overrides\"\
-    : []\n      },\n      \"description\": \"Total apenas dos dias importados; não é a leitura vitalícia do inversor.\",\n\
+    : []\n      },\n      \"description\": \"Soma dos dias registrados no PostgreSQL.\",\n\
     \      \"options\": {\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n\
     \          \"fields\": \"\",\n          \"values\": false\n        },\n        \"orientation\": \"auto\",\n        \"\
     textMode\": \"value\",\n        \"colorMode\": \"value\",\n        \"graphMode\": \"none\"\n      }\n    },\n    {\n \
@@ -36,7 +36,7 @@ data:
     : {\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\"\
     : \"\",\n          \"values\": false\n        },\n        \"orientation\": \"auto\",\n        \"textMode\": \"value\"\
     ,\n        \"colorMode\": \"value\",\n        \"graphMode\": \"none\"\n      }\n    },\n    {\n      \"id\": 104,\n  \
-    \    \"title\": \"Produção em 2026 (importada)\",\n      \"type\": \"stat\",\n      \"datasource\": {\n        \"type\"\
+    \    \"title\": \"Produção em 2026\",\n      \"type\": \"stat\",\n      \"datasource\": {\n        \"type\"\
     : \"postgres\",\n        \"uid\": \"cg1y9v0o3durkf\"\n      },\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\"\
     : 1,\n        \"w\": 6,\n        \"h\": 4\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n  \
     \        \"datasource\": {\n            \"type\": \"postgres\",\n            \"uid\": \"cg1y9v0o3durkf\"\n          },\n\
@@ -44,15 +44,15 @@ data:
     \ WHERE device_sn='2405054309' AND production_date >= DATE '2026-01-01' AND production_date < DATE '2027-01-01';\",\n\
     \          \"format\": \"table\",\n          \"editorMode\": \"code\"\n        }\n      ],\n      \"fieldConfig\": {\n\
     \        \"defaults\": {\n          \"unit\": \"kwatth\"\n        },\n        \"overrides\": []\n      },\n      \"description\"\
-    : \"Dados de 2026 importados somente até 21/10/2026; não atualiza automaticamente.\",\n      \"options\": {\n        \"\
+    : \"Soma dos dias registrados em 2026. Confira a origem nos últimos registros.\",\n      \"options\": {\n        \"\
     reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\": \"\",\n \
     \         \"values\": false\n        },\n        \"orientation\": \"auto\",\n        \"textMode\": \"value\",\n      \
     \  \"colorMode\": \"value\",\n        \"graphMode\": \"none\"\n      }\n    },\n    {\n      \"id\": 105,\n      \"title\"\
-    : \"Última data importada\",\n      \"type\": \"stat\",\n      \"datasource\": {\n        \"type\": \"postgres\",\n  \
+    : \"Última data registrada\",\n      \"type\": \"stat\",\n      \"datasource\": {\n        \"type\": \"postgres\",\n  \
     \      \"uid\": \"cg1y9v0o3durkf\"\n      },\n      \"gridPos\": {\n        \"x\": 18,\n        \"y\": 1,\n        \"\
     w\": 6,\n        \"h\": 4\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\"\
     : {\n            \"type\": \"postgres\",\n            \"uid\": \"cg1y9v0o3durkf\"\n          },\n          \"rawSql\"\
-    : \"SELECT EXTRACT(EPOCH FROM (CURRENT_DATE - MAX(production_date))) * 86400 AS \\\"Defasagem (segundos)\\\" FROM public.solar_daily_production\
+    : \"SELECT ((now() AT TIME ZONE 'America/Sao_Paulo')::date - MAX(production_date)) * 86400 AS \\\"Defasagem (segundos)\\\" FROM public.solar_daily_production\
     \ WHERE device_sn='2405054309';\",\n          \"format\": \"table\",\n          \"editorMode\": \"code\"\n        }\n\
     \      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"s\"\n        },\n        \"overrides\"\
     : []\n      },\n      \"description\": \"Idade em segundos da data mais recente no PostgreSQL; não confundir com falha\
@@ -171,7 +171,7 @@ data:
     \ AND p.device_sn='2405054309' WHERE p.production_date IS NULL ORDER BY 1;\",\n          \"format\": \"table\",\n    \
     \      \"editorMode\": \"code\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"\
     unit\": \"none\"\n        },\n        \"overrides\": []\n      }\n    },\n    {\n      \"id\": 117,\n      \"title\":\
-    \ \"Últimos registros importados\",\n      \"type\": \"table\",\n      \"datasource\": {\n        \"type\": \"postgres\"\
+    \ \"Últimos registros de produção\",\n      \"type\": \"table\",\n      \"datasource\": {\n        \"type\": \"postgres\"\
     ,\n        \"uid\": \"cg1y9v0o3durkf\"\n      },\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\": 36,\n     \
     \   \"w\": 12,\n        \"h\": 10\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"\
     datasource\": {\n            \"type\": \"postgres\",\n            \"uid\": \"cg1y9v0o3durkf\"\n          },\n        \

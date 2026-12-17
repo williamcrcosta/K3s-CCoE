@@ -78,6 +78,8 @@ Para ver os totais do app no Grafana, selecione um período que inclua os meses 
 
 ## Fonte de dados do Grafana
 
+Se o seletor **Aparelho** ficar vazio, confira o [diagnóstico de acesso ao PostgreSQL por nó do RKE2](../incidentes/2026-12-16-grafana-postgresql.md).
+
 Em **Connections → Data sources**, adicione uma fonte **PostgreSQL** com o nome exato **Postgresql-LG-ThinQ**. O dashboard resolve a fonte pelo nome, então o UID pode ser gerado pelo Grafana.
 
 | Campo | Valor |

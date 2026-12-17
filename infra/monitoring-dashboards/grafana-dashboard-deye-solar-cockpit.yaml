@@ -11,7 +11,7 @@ data:
       "id": null,
       "uid": "deye-solar-cockpit-noc",
       "title": "DEYE Solar · Cockpit NOC",
-      "description": "Cockpit NOC do inversor DEYE: telemetria ao vivo via deye-exporter/Prometheus (polling Modbus a cada 60s) + histórico SOLARMAN importado no PostgreSQL (janela fixa de 2 anos nos painéis históricos). Ausência de dados não significa geração zero. Consumo e rede não validados.",
+      "description": "Cockpit NOC do inversor DEYE: telemetria ao vivo via deye-exporter/Prometheus (polling Modbus a cada 60s) + histórico de geração no PostgreSQL (janela fixa de 2 anos nos painéis históricos). Ausência de dados não significa geração zero. Consumo e rede não validados.",
       "tags": [
         "deye",
         "solar",
@@ -2097,7 +2097,7 @@ data:
         },
         {
           "id": 29,
-          "title": "🗃️ Histórico SOLARMAN — PostgreSQL",
+          "title": "🗃️ Histórico de geração — PostgreSQL",
           "type": "row",
           "collapsed": true,
           "gridPos": {
@@ -2109,7 +2109,7 @@ data:
           "panels": [
             {
               "id": 30,
-              "title": "Produção total importada",
+              "title": "Produção total registrada",
               "type": "stat",
               "datasource": {
                 "type": "postgres",
@@ -2173,7 +2173,7 @@ data:
                 "textMode": "auto",
                 "wideLayout": true
               },
-              "description": "Total apenas dos dias importados; não é a leitura vitalícia do inversor."
+              "description": "Soma dos dias registrados no PostgreSQL."
             },
             {
               "id": 31,
@@ -2308,11 +2308,11 @@ data:
                 "textMode": "auto",
                 "wideLayout": true
               },
-              "description": "Dados de 2026 importados somente até 21/10/2026; não atualiza automaticamente."
+              "description": "Soma dos dias registrados em 2026. Confira a origem nos últimos registros."
             },
             {
               "id": 33,
-              "title": "Defasagem da importação",
+              "title": "Dias desde a última medição diária",
               "type": "stat",
               "datasource": {
                 "type": "postgres",
@@ -2331,7 +2331,7 @@ data:
                     "type": "postgres",
                     "uid": "cg1y9v0o3durkf"
                   },
-                  "rawSql": "SELECT (CURRENT_DATE - MAX(production_date)) AS \"Dias sem importar\" FROM public.solar_daily_production WHERE device_sn='2405054309';",
+                  "rawSql": "SELECT ((now() AT TIME ZONE 'America/Sao_Paulo')::date - MAX(production_date)) AS \"Dias desde o registro\" FROM public.solar_daily_production WHERE device_sn='2405054309';",
                   "format": "table",
                   "editorMode": "code"
                 }
@@ -2392,7 +2392,7 @@ data:
                 "textMode": "auto",
                 "wideLayout": true
               },
-              "description": "Dias desde a data mais recente no PostgreSQL. Importação é manual; não confundir com falha de coleta em tempo real."
+              "description": "Dias desde a data mais recente no PostgreSQL. A coleta automática considera dias encerrados. Um dia de diferença é esperado."
             },
             {
               "id": 34,
@@ -3122,11 +3122,11 @@ data:
                 "cellHeight": "sm",
                 "showHeader": true
               },
-              "description": "Datas entre o primeiro e o último registro sem medição importada."
+              "description": "Datas entre o primeiro e o último registro sem medição."
             },
             {
               "id": 44,
-              "title": "Últimos registros importados",
+              "title": "Últimos registros de produção",
               "type": "table",
               "datasource": {
                 "type": "postgres",

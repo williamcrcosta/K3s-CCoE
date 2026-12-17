@@ -284,6 +284,9 @@ Os ConfigMaps carregam automaticamente no Grafana via sidecar (`grafana_dashboar
 
 ## Manutenção
 
+- [LG ThinQ — cockpit e coleta automática de consumo](docs/observability/lg-thinq-cockpit.md)
+- [DEYE — gravação automática da geração diária no PostgreSQL](docs/observability/deye-history.md)
+- [Grafana e PostgreSQL — diagnóstico e recuperação de LG ThinQ e DEYE](docs/incidentes/2026-12-16-grafana-postgresql.md)
 - [Wazuh — roadmap e checklist operacional](docs/wazuh-roadmap.md)
 - [Wazuh — instalação, agentes e operação](docs/wazuh.md) · [Avaliação CIS e triagem do Windows](docs/wazuh-avaliacoes.md)
 - [Incidente de IPv4 duplicado no Wazuh e recuperação da rede](docs/incidentes/2026-12-15-wazuh-conflito-ipv4.md)
