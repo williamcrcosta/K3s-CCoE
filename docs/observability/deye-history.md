@@ -26,9 +26,35 @@ Nesta instalação, o inversor costuma parar de responder quando a geração sol
 
 ## Implantação de 16/12/2026
 
-A carga de 60 dias gravou 27 dias (446,2 kWh) de 15/11 a 15/12. A repetição alterou zero linhas. O banco manteve os 636 registros SOLARMAN até 21/10. Após a última importação, faltam 22/10 a 14/11 e 08/12 a 11/12. Recupere esses 28 dias do SOLARMAN se disponíveis. Não preencha lacunas com zero.
+A carga de 60 dias gravou 27 dias (446,2 kWh) de 15/11 a 15/12. A repetição alterou zero linhas. O banco manteve os 636 registros SOLARMAN até 21/10.
 
-O CronJob e o ConfigMap foram aplicados diretamente no cluster. O Kustomize gera o mesmo ConfigMap a partir de history.py. A imagem do LG ThinQ fixada por digest fornece Python, tzdata e psycopg. O comando executa apenas o script do DEYE. Não usa tokens, banco ou processos do LG. Ao trocar a imagem, valide essas dependências. O workflow DEYE testa a geração e o UPSERT com PostgreSQL 16.
+O CronJob e o ConfigMap foram aplicados diretamente no cluster. O Kustomize gera o ConfigMap com `history.py` e `weather.py` para os dois CronJobs. A imagem do LG ThinQ fixada por digest fornece Python, tzdata e psycopg. O comando executa apenas o script do DEYE. Não usa tokens, banco ou processos do LG. Ao trocar a imagem, valide essas dependências. O workflow DEYE testa a geração e o UPSERT com PostgreSQL 16.
+
+### Recuperação por gráficos do SOLARMAN
+
+Em 16/12/2026, a importação complementar inseriu 28 estimativas de produção diária lidas pela altura das barras dos gráficos do SOLARMAN. A transação usou `ON CONFLICT (device_sn, production_date) DO NOTHING` e preservou todos os registros anteriores. A coluna `source` identifica essas estimativas como `SOLARMAN_IMAGEM_ESTIMADA`.
+
+| Período de 2026 | Dias inseridos | Energia estimada |
+|---|---:|---:|
+| 22 a 31 de outubro | 10 | 144,2 kWh |
+| 1 a 14 de novembro | 14 | 259,5 kWh |
+| 8 a 11 de dezembro | 4 | 64,6 kWh |
+| **Total** | **28** | **468,3 kWh** |
+
+A API do Grafana confirmou **6.173,6 kWh** de 01/01 a 15/12/2026, incluindo **5.705,3 kWh registrados pelas demais fontes** e **468,3 kWh estimados**. O atingimento de 107,18% da meta anual e o acumulado de dezembro de 230,6 kWh incluem essas estimativas. O painel de cobertura conta as datas estimadas como preenchidas.
+
+Para conferir a composição dos totais no banco `solar_monitoring`, agrupe as leituras por origem.
+
+```sql
+SELECT source, count(*) AS dias, sum(production_kwh) AS kwh
+FROM public.solar_daily_production
+WHERE device_sn = '2405054309'
+  AND production_date BETWEEN DATE '2026-01-01' AND DATE '2026-12-15'
+GROUP BY source
+ORDER BY source;
+```
+
+O coletor automático preserva as estimativas. Se houver uma exportação oficial, compare por dispositivo e data antes de substituir apenas as linhas dessa origem. Atualize o valor e a origem na mesma transação.
 
 ## 1. Preparar a VM rke2-pgdb
 
@@ -105,7 +131,7 @@ Acompanhe com `kubectl -n monitoring get jobs` ou `kubectl -n monitoring get cro
 
 ## Gestão da usina de Hortolândia
 
-Aplique [deye-management.sql](../../infra/monitoring-dashboards/sql/deye-management.sql) com uma conta administrativa em `solar_monitoring`, após a preparação do papel de escrita. O script é repetível, pressupõe os papéis `solar_ingest`, `solar_grafana` e `deye_writer` e preserva registros existentes. Esta implantação usa uma única usina. O valor da instalação fica em `solar_plant.investment_brl`, visível a quem tem acesso ao painel financeiro. O cadastro de janeiro de 2025 representa o mês, sem presumir o dia.
+Aplique [deye-management.sql](../../infra/monitoring-dashboards/sql/deye-management.sql) com uma conta administrativa em `solar_monitoring`, após a preparação do papel de escrita. O script é repetível, pressupõe os papéis `solar_ingest`, `solar_grafana` e `deye_writer` e preserva registros existentes. Esta implantação usa uma única usina. O valor da instalação fica em `solar_plant.investment_brl`, visível a quem tem acesso ao painel financeiro. O SOLARMAN informa início de operação em 17/01/2025. O campo `installed_month` armazena apenas o mês para os cálculos do painel.
 
 ### Clima e metas
 
