@@ -6,320 +6,3913 @@ metadata:
   labels:
     grafana_dashboard: '1'
 data:
-  windows-server-advanced.json: '{"annotations": {"list": [{"builtIn": 1, "datasource":
-    {"type": "grafana", "uid": "-- Grafana --"}, "enable": true, "hide": true, "iconColor":
-    "rgba(0, 211, 255, 1)", "name": "Annotations & Alerts", "type": "dashboard"}]},
-    "description": "Advanced Windows Server monitoring with windows_exporter", "editable":
-    true, "id": null, "links": [], "panels": [{"collapsed": false, "gridPos": {"h":
-    1, "w": 24, "x": 0, "y": 0}, "id": 100, "panels": [], "title": "Overview", "type":
-    "row"}, {"datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig":
-    {"defaults": {"color": {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode":
-    "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value":
-    70}, {"color": "red", "value": 90}]}, "unit": "percent"}, "overrides": []}, "gridPos":
-    {"h": 4, "w": 4, "x": 0, "y": 1}, "id": 1, "options": {"colorMode": "value", "graphMode":
-    "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs":
-    ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode":
-    "auto", "wideLayout": true}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "100 - (avg by (instance)
-    (rate(windows_cpu_time_total{job=\"windows-vm\",mode=\"idle\"}[2m])) * 100)",
-    "refId": "A"}], "title": "CPU %", "type": "stat"}, {"datasource": {"type": "prometheus",
-    "uid": "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode": "thresholds"},
-    "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green",
-    "value": null}, {"color": "yellow", "value": 70}, {"color": "red", "value": 90}]},
-    "unit": "percent"}, "overrides": []}, "gridPos": {"h": 4, "w": 4, "x": 4, "y":
-    1}, "id": 2, "options": {"colorMode": "value", "graphMode": "area", "justifyMode":
-    "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields":
-    "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout":
-    true}, "pluginVersion": "12.3.3", "targets": [{"datasource": {"type": "prometheus",
-    "uid": "prometheus"}, "expr": "(1 - (windows_memory_physical_free_bytes{job=\"windows-vm\"}
-    / windows_memory_physical_total_bytes{job=\"windows-vm\"})) * 100", "refId": "A"}],
-    "title": "Memory %", "type": "stat"}, {"datasource": {"type": "prometheus", "uid":
-    "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "mappings":
-    [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null},
-    {"color": "yellow", "value": 80}, {"color": "red", "value": 95}]}, "unit": "percent"},
-    "overrides": []}, "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1}, "id": 3, "options":
-    {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation":
-    "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
-    "showPercentChange": false, "textMode": "auto", "wideLayout": true}, "pluginVersion":
-    "12.3.3", "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"},
-    "expr": "((windows_logical_disk_size_bytes{job=\"windows-vm\",volume=\"C:\"} -
-    windows_logical_disk_free_bytes{job=\"windows-vm\",volume=\"C:\"}) / windows_logical_disk_size_bytes{job=\"windows-vm\",volume=\"C:\"})
-    * 100", "refId": "A"}], "title": "C: Disk %", "type": "stat"}, {"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color":
-    {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps":
-    [{"color": "green", "value": null}]}, "unit": "short"}, "overrides": []}, "gridPos":
-    {"h": 4, "w": 4, "x": 12, "y": 1}, "id": 4, "options": {"colorMode": "value",
-    "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions":
-    {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange":
-    false, "textMode": "auto", "wideLayout": true}, "pluginVersion": "12.3.3", "targets":
-    [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_system_processes{job=\"windows-vm\"}",
-    "refId": "A"}], "title": "Processes", "type": "stat"}, {"datasource": {"type":
-    "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode":
-    "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color":
-    "green", "value": null}]}, "unit": "dtdurations"}, "overrides": []}, "gridPos":
-    {"h": 4, "w": 4, "x": 16, "y": 1}, "id": 5, "options": {"colorMode": "value",
-    "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions":
-    {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange":
-    false, "textMode": "auto", "wideLayout": true}, "pluginVersion": "12.3.3", "targets":
-    [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "time() -
-    windows_system_boot_time_timestamp{job=\"windows-vm\"}", "refId": "A"}], "title":
-    "Uptime", "type": "stat"}, {"datasource": {"type": "prometheus", "uid": "prometheus"},
-    "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "mappings": [],
-    "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]},
-    "unit": "short"}, "overrides": []}, "gridPos": {"h": 4, "w": 4, "x": 20, "y":
-    1}, "id": 6, "options": {"colorMode": "value", "graphMode": "area", "justifyMode":
-    "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields":
-    "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout":
-    true}, "pluginVersion": "12.3.3", "targets": [{"datasource": {"type": "prometheus",
-    "uid": "prometheus"}, "expr": "count(windows_service_state{job=\"windows-vm\",state=\"running\"})",
-    "refId": "A"}], "title": "Services Running", "type": "stat"}, {"collapsed": false,
-    "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5}, "id": 101, "panels": [], "title":
-    "CPU", "type": "row"}, {"datasource": {"type": "prometheus", "uid": "prometheus"},
-    "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisBorderShow":
-    false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment":
-    0, "drawStyle": "line", "fillOpacity": 10, "gradientMode": "none", "hideFrom":
-    {"legend": false, "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation":
-    "linear", "lineWidth": 1, "pointSize": 5, "scaleDistribution": {"type": "linear"},
-    "showPoints": "auto", "spanNulls": false, "stacking": {"group": "A", "mode": "none"},
-    "thresholdsStyle": {"mode": "off"}}, "mappings": [], "thresholds": {"mode": "absolute",
-    "steps": [{"color": "green", "value": null}]}, "unit": "percent"}, "overrides":
-    []}, "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6}, "id": 7, "options": {"legend":
-    {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true},
-    "tooltip": {"mode": "single", "sort": "none"}}, "pluginVersion": "12.3.3", "targets":
-    [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "rate(windows_cpu_time_total{job=\"windows-vm\",mode!=\"idle\"}[2m])
-    * 100", "legendFormat": "{{mode}}", "refId": "A"}], "title": "CPU Time by Mode",
-    "type": "timeseries"}, {"datasource": {"type": "prometheus", "uid": "prometheus"},
-    "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisBorderShow":
-    false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment":
-    0, "drawStyle": "line", "fillOpacity": 10, "gradientMode": "none", "hideFrom":
-    {"legend": false, "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation":
-    "linear", "lineWidth": 1, "pointSize": 5, "scaleDistribution": {"type": "linear"},
-    "showPoints": "auto", "spanNulls": false, "stacking": {"group": "A", "mode": "none"},
-    "thresholdsStyle": {"mode": "off"}}, "mappings": [], "thresholds": {"mode": "absolute",
-    "steps": [{"color": "green", "value": null}]}, "unit": "rothz"}, "overrides":
-    []}, "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6}, "id": 8, "options": {"legend":
-    {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true},
-    "tooltip": {"mode": "single", "sort": "none"}}, "pluginVersion": "12.3.3", "targets":
-    [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "avg by (core)
-    (windows_cpu_core_frequency_mhz{job=\"windows-vm\"})", "legendFormat": "{{core}}",
-    "refId": "A"}], "title": "CPU Core Frequency", "type": "timeseries"}, {"collapsed":
-    false, "gridPos": {"h": 1, "w": 24, "x": 0, "y": 14}, "id": 102, "panels": [],
-    "title": "Memory", "type": "row"}, {"datasource": {"type": "prometheus", "uid":
-    "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"},
-    "custom": {"axisBorderShow": false, "axisColorMode": "text", "axisLabel": "",
-    "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity":
-    10, "gradientMode": "none", "hideFrom": {"legend": false, "tooltip": false, "viz":
-    false}, "insertNulls": false, "lineInterpolation": "linear", "lineWidth": 1, "pointSize":
-    5, "scaleDistribution": {"type": "linear"}, "showPoints": "auto", "spanNulls":
-    false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode":
-    "off"}}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color":
-    "green", "value": null}]}, "unit": "bytes"}, "overrides": []}, "gridPos": {"h":
-    8, "w": 16, "x": 0, "y": 15}, "id": 9, "options": {"legend": {"calcs": [], "displayMode":
-    "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single",
-    "sort": "none"}}, "pluginVersion": "12.3.3", "targets": [{"datasource": {"type":
-    "prometheus", "uid": "prometheus"}, "expr": "windows_memory_physical_total_bytes{job=\"windows-vm\"}
-    - windows_memory_physical_free_bytes{job=\"windows-vm\"}", "legendFormat": "{{used}}",
-    "refId": "A"}, {"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr":
-    "windows_memory_physical_free_bytes{job=\"windows-vm\"}", "legendFormat": "{{free}}",
-    "refId": "B"}], "title": "Memory Usage", "type": "timeseries"}, {"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color":
-    {"mode": "palette-classic"}, "custom": {"axisBorderShow": false, "axisColorMode":
-    "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle":
-    "line", "fillOpacity": 10, "gradientMode": "none", "hideFrom": {"legend": false,
-    "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation": "linear",
-    "lineWidth": 1, "pointSize": 5, "scaleDistribution": {"type": "linear"}, "showPoints":
-    "auto", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle":
-    {"mode": "off"}}, "mappings": [], "thresholds": {"mode": "absolute", "steps":
-    [{"color": "green", "value": null}]}, "unit": "bytes"}, "overrides": []}, "gridPos":
-    {"h": 8, "w": 8, "x": 16, "y": 15}, "id": 10, "options": {"legend": {"calcs":
-    [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip":
-    {"mode": "single", "sort": "none"}}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_memory_cache_bytes{job=\"windows-vm\"}",
-    "legendFormat": "{{cache}}", "refId": "A"}, {"datasource": {"type": "prometheus",
-    "uid": "prometheus"}, "expr": "windows_memory_pool_nonpaged_bytes{job=\"windows-vm\"}",
-    "legendFormat": "{{nonpaged}}", "refId": "B"}, {"datasource": {"type": "prometheus",
-    "uid": "prometheus"}, "expr": "windows_memory_pool_paged_bytes{job=\"windows-vm\"}",
-    "legendFormat": "{{paged}}", "refId": "C"}], "title": "Cache and Pool", "type":
-    "timeseries"}, {"collapsed": false, "gridPos": {"h": 1, "w": 24, "x": 0, "y":
-    23}, "id": 103, "panels": [], "title": "Disk", "type": "row"}, {"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color":
-    {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps":
-    [{"color": "green", "value": null}, {"color": "yellow", "value": 80}, {"color":
-    "red", "value": 95}]}, "unit": "percent"}, "overrides": []}, "gridPos": {"h":
-    8, "w": 12, "x": 0, "y": 24}, "id": 11, "options": {"displayMode": "gradient",
-    "minVizHeight": 10, "minVizWidth": 0, "orientation": "horizontal", "reduceOptions":
-    {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showUnfilled": true,
-    "sizing": "auto", "valueMode": "color"}, "pluginVersion": "12.3.3", "targets":
-    [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "((windows_logical_disk_size_bytes{job=\"windows-vm\"}
-    - windows_logical_disk_free_bytes{job=\"windows-vm\"}) / windows_logical_disk_size_bytes{job=\"windows-vm\"})
-    * 100", "legendFormat": "{{volume}}", "refId": "A"}], "title": "Disk Usage by
-    Volume", "type": "bargauge"}, {"datasource": {"type": "prometheus", "uid": "prometheus"},
-    "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisBorderShow":
-    false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment":
-    0, "drawStyle": "line", "fillOpacity": 10, "gradientMode": "none", "hideFrom":
-    {"legend": false, "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation":
-    "linear", "lineWidth": 1, "pointSize": 5, "scaleDistribution": {"type": "linear"},
-    "showPoints": "auto", "spanNulls": false, "stacking": {"group": "A", "mode": "none"},
-    "thresholdsStyle": {"mode": "off"}}, "mappings": [], "thresholds": {"mode": "absolute",
-    "steps": [{"color": "green", "value": null}]}, "unit": "iops"}, "overrides": []},
-    "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24}, "id": 12, "options": {"legend":
-    {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true},
-    "tooltip": {"mode": "single", "sort": "none"}}, "pluginVersion": "12.3.3", "targets":
-    [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "rate(windows_logical_disk_reads_total{job=\"windows-vm\"}[2m])",
-    "legendFormat": "{{volume}}", "refId": "A"}, {"datasource": {"type": "prometheus",
-    "uid": "prometheus"}, "expr": "rate(windows_logical_disk_writes_total{job=\"windows-vm\"}[2m])",
-    "legendFormat": "{{volume}}", "refId": "B"}], "title": "Disk I/O Rate", "type":
-    "timeseries"}, {"collapsed": false, "gridPos": {"h": 1, "w": 24, "x": 0, "y":
-    32}, "id": 104, "panels": [], "title": "Network", "type": "row"}, {"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color":
-    {"mode": "palette-classic"}, "custom": {"axisBorderShow": false, "axisColorMode":
-    "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle":
-    "line", "fillOpacity": 10, "gradientMode": "none", "hideFrom": {"legend": false,
-    "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation": "linear",
-    "lineWidth": 1, "pointSize": 5, "scaleDistribution": {"type": "linear"}, "showPoints":
-    "auto", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle":
-    {"mode": "off"}}, "mappings": [], "thresholds": {"mode": "absolute", "steps":
-    [{"color": "green", "value": null}]}, "unit": "bps"}, "overrides": []}, "gridPos":
-    {"h": 8, "w": 24, "x": 0, "y": 33}, "id": 13, "options": {"legend": {"calcs":
-    [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip":
-    {"mode": "single", "sort": "none"}}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "rate(windows_net_bytes_received_total{job=\"windows-vm\"}[2m])
-    * 8", "legendFormat": "{{nic}}", "refId": "A"}, {"datasource": {"type": "prometheus",
-    "uid": "prometheus"}, "expr": "rate(windows_net_bytes_sent_total{job=\"windows-vm\"}[2m])
-    * 8", "legendFormat": "{{nic}}", "refId": "B"}], "title": "Network Traffic", "type":
-    "timeseries"}, {"collapsed": false, "gridPos": {"h": 1, "w": 24, "x": 0, "y":
-    41}, "id": 105, "panels": [], "title": "Services", "type": "row"}, {"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color":
-    {"mode": "thresholds"}, "custom": {"align": "auto", "cellOptions": {"type": "auto"},
-    "inspect": false}, "mappings": [{"options": {"0": {"color": "red", "index": 0,
-    "text": "Stopped"}, "1": {"color": "green", "index": 1, "text": "Start pending"},
-    "2": {"color": "yellow", "index": 2, "text": "Stop pending"}, "3": {"color": "yellow",
-    "index": 3, "text": "Running"}, "4": {"color": "yellow", "index": 4, "text": "Continue
-    pending"}, "5": {"color": "yellow", "index": 5, "text": "Pause pending"}, "6":
-    {"color": "yellow", "index": 6, "text": "Paused"}, "7": {"color": "red", "index":
-    7, "text": "Unknown"}}, "type": "value"}], "thresholds": {"mode": "absolute",
-    "steps": [{"color": "green", "value": null}]}, "unit": "short"}, "overrides":
-    []}, "gridPos": {"h": 8, "w": 24, "x": 0, "y": 42}, "id": 14, "options": {"cellHeight":
-    "sm", "footer": {"countRows": false, "fields": "", "reducer": ["sum"], "show":
-    false}, "showHeader": true, "sortBy": []}, "pluginVersion": "12.3.3", "targets":
-    [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_service_state{job=\"windows-vm\"}",
-    "format": "table", "instant": true, "refId": "A"}], "title": "Services State",
-    "type": "table"}, {"collapsed": false, "gridPos": {"h": 1, "w": 24, "x": 0, "y":
-    50}, "id": 200, "panels": [], "title": "Critical Services", "type": "row"}, {"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color":
-    {"mode": "thresholds"}, "mappings": [{"options": {"0": {"color": "red", "index":
-    0, "text": "Stopped"}, "1": {"color": "green", "index": 1, "text": "Running"}},
-    "type": "value"}], "thresholds": {"mode": "absolute", "steps": [{"color": "red",
-    "value": 0}, {"color": "green", "value": 1}]}, "unit": "none"}, "overrides": []},
-    "gridPos": {"h": 4, "w": 4, "x": 0, "y": 51}, "id": 201, "options": {"colorMode":
-    "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto",
-    "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange":
-    false, "textMode": "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3",
-    "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr":
-    "windows_service_state{job=\"windows-vm\",name=\"NTDS\",state=\"running\"}", "refId":
-    "A"}], "title": "AD Domain Services", "type": "stat"}, {"datasource": {"type":
-    "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode":
-    "thresholds"}, "mappings": [{"options": {"0": {"color": "red", "index": 0, "text":
-    "Stopped"}, "1": {"color": "green", "index": 1, "text": "Running"}}, "type": "value"}],
-    "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color":
-    "green", "value": 1}]}, "unit": "none"}, "overrides": []}, "gridPos": {"h": 4,
-    "w": 4, "x": 4, "y": 51}, "id": 202, "options": {"colorMode": "background", "graphMode":
-    "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs":
-    ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode":
-    "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_service_state{job=\"windows-vm\",name=\"DNS\",state=\"running\"}",
-    "refId": "A"}], "title": "DNS Server", "type": "stat"}, {"datasource": {"type":
-    "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode":
-    "thresholds"}, "mappings": [{"options": {"0": {"color": "red", "index": 0, "text":
-    "Stopped"}, "1": {"color": "green", "index": 1, "text": "Running"}}, "type": "value"}],
-    "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color":
-    "green", "value": 1}]}, "unit": "none"}, "overrides": []}, "gridPos": {"h": 4,
-    "w": 4, "x": 8, "y": 51}, "id": 203, "options": {"colorMode": "background", "graphMode":
-    "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs":
-    ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode":
-    "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_service_state{job=\"windows-vm\",name=\"Dhcp\",state=\"running\"}",
-    "refId": "A"}], "title": "DHCP Server", "type": "stat"}, {"datasource": {"type":
-    "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode":
-    "thresholds"}, "mappings": [{"options": {"0": {"color": "red", "index": 0, "text":
-    "Stopped"}, "1": {"color": "green", "index": 1, "text": "Running"}}, "type": "value"}],
-    "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color":
-    "green", "value": 1}]}, "unit": "none"}, "overrides": []}, "gridPos": {"h": 4,
-    "w": 4, "x": 12, "y": 51}, "id": 204, "options": {"colorMode": "background", "graphMode":
-    "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs":
-    ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode":
-    "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_service_state{job=\"windows-vm\",name=\"ADSync\",state=\"running\"}",
-    "refId": "A"}], "title": "Azure AD Sync", "type": "stat"}, {"datasource": {"type":
-    "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode":
-    "thresholds"}, "mappings": [{"options": {"0": {"color": "red", "index": 0, "text":
-    "Stopped"}, "1": {"color": "green", "index": 1, "text": "Running"}}, "type": "value"}],
-    "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color":
-    "green", "value": 1}]}, "unit": "none"}, "overrides": []}, "gridPos": {"h": 4,
-    "w": 4, "x": 16, "y": 51}, "id": 205, "options": {"colorMode": "background", "graphMode":
-    "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs":
-    ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode":
-    "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_service_state{job=\"windows-vm\",name=\"ADWS\",state=\"running\"}",
-    "refId": "A"}], "title": "AD Web Services", "type": "stat"}, {"datasource": {"type":
-    "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode":
-    "thresholds"}, "mappings": [{"options": {"0": {"color": "red", "index": 0, "text":
-    "Stopped"}, "1": {"color": "green", "index": 1, "text": "Running"}}, "type": "value"}],
-    "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color":
-    "green", "value": 1}]}, "unit": "none"}, "overrides": []}, "gridPos": {"h": 4,
-    "w": 4, "x": 20, "y": 51}, "id": 206, "options": {"colorMode": "background", "graphMode":
-    "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs":
-    ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode":
-    "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_service_state{job=\"windows-vm\",name=\"AzureADConnectAgentUpdater\",state=\"running\"}",
-    "refId": "A"}], "title": "AAD Connect Updater", "type": "stat"}, {"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color":
-    {"mode": "thresholds"}, "mappings": [{"options": {"0": {"color": "red", "index":
-    0, "text": "Stopped"}, "1": {"color": "green", "index": 1, "text": "Running"}},
-    "type": "value"}], "thresholds": {"mode": "absolute", "steps": [{"color": "red",
-    "value": 0}, {"color": "green", "value": 1}]}, "unit": "none"}, "overrides": []},
-    "gridPos": {"h": 4, "w": 4, "x": 0, "y": 55}, "id": 207, "options": {"colorMode":
-    "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto",
-    "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange":
-    false, "textMode": "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3",
-    "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr":
-    "windows_service_state{job=\"windows-vm\",name=\"AzureADConnectHealthAgent\",state=\"running\"}",
-    "refId": "A"}], "title": "AAD Connect Health", "type": "stat"}, {"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color":
-    {"mode": "thresholds"}, "mappings": [{"options": {"0": {"color": "red", "index":
-    0, "text": "Stopped"}, "1": {"color": "green", "index": 1, "text": "Running"}},
-    "type": "value"}], "thresholds": {"mode": "absolute", "steps": [{"color": "red",
-    "value": 0}, {"color": "green", "value": 1}]}, "unit": "none"}, "overrides": []},
-    "gridPos": {"h": 4, "w": 4, "x": 4, "y": 55}, "id": 208, "options": {"colorMode":
-    "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto",
-    "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange":
-    false, "textMode": "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3",
-    "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "expr":
-    "windows_service_state{job=\"windows-vm\",name=\"Netlogon\",state=\"running\"}",
-    "refId": "A"}], "title": "Netlogon", "type": "stat"}, {"datasource": {"type":
-    "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode":
-    "thresholds"}, "mappings": [{"options": {"0": {"color": "red", "index": 0, "text":
-    "Stopped"}, "1": {"color": "green", "index": 1, "text": "Running"}}, "type": "value"}],
-    "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color":
-    "green", "value": 1}]}, "unit": "none"}, "overrides": []}, "gridPos": {"h": 4,
-    "w": 4, "x": 8, "y": 55}, "id": 209, "options": {"colorMode": "background", "graphMode":
-    "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs":
-    ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode":
-    "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_service_state{job=\"windows-vm\",name=\"RpcSs\",state=\"running\"}",
-    "refId": "A"}], "title": "RPC", "type": "stat"}, {"datasource": {"type": "prometheus",
-    "uid": "prometheus"}, "fieldConfig": {"defaults": {"color": {"mode": "thresholds"},
-    "mappings": [{"options": {"0": {"color": "red", "index": 0, "text": "Stopped"},
-    "1": {"color": "green", "index": 1, "text": "Running"}}, "type": "value"}], "thresholds":
-    {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color": "green",
-    "value": 1}]}, "unit": "none"}, "overrides": []}, "gridPos": {"h": 4, "w": 4,
-    "x": 12, "y": 55}, "id": 210, "options": {"colorMode": "background", "graphMode":
-    "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs":
-    ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode":
-    "value_and_name", "wideLayout": true}, "pluginVersion": "12.3.3", "targets": [{"datasource":
-    {"type": "prometheus", "uid": "prometheus"}, "expr": "windows_service_state{job=\"windows-vm\",name=\"LanmanServer\",state=\"running\"}",
-    "refId": "A"}], "title": "Server", "type": "stat"}], "refresh": "30s", "schemaVersion":
-    39, "tags": ["windows", "windows_exporter", "prometheus"], "templating": {"list":
-    []}, "time": {"from": "now-1h", "to": "now"}, "timezone": "America/Sao_Paulo",
-    "title": "Windows Server - Advanced", "uid": "windows-server-advanced", "version":
-    1}'
+  windows-server-advanced.json: |-
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
+      },
+      "description": "SRVAD2025 · Active Directory e Entra Connect • Prometheus e Windows Exporter",
+      "editable": true,
+      "id": null,
+      "links": [
+        {
+          "type": "link",
+          "title": "PC gamer",
+          "url": "/d/windows-server-status/windows-server-status-dashboard-prometheus?var-job=windows-desktop&var-instance=192.168.50.9:9182",
+          "keepTime": true,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "dashboard"
+        },
+        {
+          "type": "link",
+          "title": "Servidor AD",
+          "url": "/d/windows-server-status/windows-server-status-dashboard-prometheus?var-job=windows-vm&var-instance=10.100.20.10:9182",
+          "keepTime": true,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "dashboard"
+        }
+      ],
+      "panels": [
+        {
+          "type": "row",
+          "id": 100,
+          "title": "SRVAD2025 · Active Directory e Entra Connect",
+          "collapsed": false,
+          "panels": [],
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 101,
+          "title": "Windows Exporter",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "up{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Sem resposta",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Online",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "A resposta ao Prometheus indica o estado da coleta. O computador pode estar desligado, suspenso ou sem comunicação.",
+          "gridPos": {
+            "x": 0,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 5,
+          "title": "Tempo ligado",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "time() - windows_system_boot_time_timestamp{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "dtdurations",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#529CF4"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 4,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 1,
+          "title": "CPU · 5 min",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * (1 - avg(rate(windows_cpu_time_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",mode=\"idle\"}[5m])))",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 1,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "#37C999"
+                  },
+                  {
+                    "value": 75,
+                    "color": "#F2B34B"
+                  },
+                  {
+                    "value": 90,
+                    "color": "#F47677"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 8,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 2,
+          "title": "RAM em uso",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * (1 - windows_memory_available_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"} / windows_memory_physical_total_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"})",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 1,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "#37C999"
+                  },
+                  {
+                    "value": 80,
+                    "color": "#F2B34B"
+                  },
+                  {
+                    "value": 90,
+                    "color": "#F47677"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 3,
+          "title": "Disco C: · uso",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * (1 - windows_logical_disk_free_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=\"C:\"} / windows_logical_disk_size_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=\"C:\"})",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 1,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "#37C999"
+                  },
+                  {
+                    "value": 85,
+                    "color": "#F2B34B"
+                  },
+                  {
+                    "value": 95,
+                    "color": "#F47677"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 4,
+          "title": "Processos",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_system_processes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#529CF4"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 20,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 102,
+          "title": "Coletas OK · 24h",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * avg_over_time(up{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[24h])",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 2
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Fração de scrapes bem-sucedidos nas amostras existentes. Não inclui períodos sem amostras do Prometheus.",
+          "gridPos": {
+            "x": 0,
+            "y": 5,
+            "w": 4,
+            "h": 3
+          }
+        },
+        {
+          "id": 103,
+          "title": "Coletas OK · 7d",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * avg_over_time(up{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[7d])",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 2
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Fração de scrapes bem-sucedidos nas amostras existentes. Não inclui períodos sem amostras do Prometheus.",
+          "gridPos": {
+            "x": 4,
+            "y": 5,
+            "w": 4,
+            "h": 3
+          }
+        },
+        {
+          "id": 104,
+          "title": "Reinícios · 7 dias",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "changes(windows_system_boot_time_timestamp{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[7d])",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A58AFF"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Mudanças observadas no horário de inicialização. Reinícios durante intervalos sem coleta podem faltar.",
+          "gridPos": {
+            "x": 8,
+            "y": 5,
+            "w": 4,
+            "h": 3
+          }
+        },
+        {
+          "id": 105,
+          "title": "RAM instalada",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_memory_physical_total_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A58AFF"
+              },
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 5,
+            "w": 4,
+            "h": 3
+          }
+        },
+        {
+          "id": 106,
+          "title": "CPUs lógicas",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_cpu_logical_processor{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#35C4DE"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 5,
+            "w": 4,
+            "h": 3
+          }
+        },
+        {
+          "id": 107,
+          "title": "Memória comprometida",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * windows_memory_committed_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"} / (windows_memory_commit_limit{job=\"windows-vm\",instance=\"10.100.20.10:9182\"} > 0)",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 1,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "#37C999"
+                  },
+                  {
+                    "value": 80,
+                    "color": "#F2B34B"
+                  },
+                  {
+                    "value": 95,
+                    "color": "#F47677"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 20,
+            "y": 5,
+            "w": 4,
+            "h": 3
+          }
+        },
+        {
+          "id": 108,
+          "title": "Histórico da coleta",
+          "type": "state-timeline",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "up{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Exporter",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "fillOpacity": 90,
+                "lineWidth": 0,
+                "spanNulls": false
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Sem resposta",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Respondendo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "mergeValues": true,
+            "showValue": "never",
+            "rowHeight": 0.8,
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "description": "Uma falha de coleta não determina se o sistema operacional parou. Lacunas representam ausência de amostras.",
+          "gridPos": {
+            "x": 0,
+            "y": 8,
+            "w": 24,
+            "h": 3
+          }
+        },
+        {
+          "type": "row",
+          "id": 200,
+          "title": "Serviços essenciais · estado atual",
+          "collapsed": false,
+          "panels": [],
+          "gridPos": {
+            "x": 0,
+            "y": 11,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 201,
+          "title": "NTDS",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"NTDS\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 0,
+            "y": 12,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 202,
+          "title": "DNS",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"DNS\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 6,
+            "y": 12,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 203,
+          "title": "Kdc",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"Kdc\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 12,
+            "y": 12,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 204,
+          "title": "ADSync",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"ADSync\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 18,
+            "y": 12,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 205,
+          "title": "ADWS",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"ADWS\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 0,
+            "y": 15,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 206,
+          "title": "AzureADConnectAgentUpdater",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"AzureADConnectAgentUpdater\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 6,
+            "y": 15,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 207,
+          "title": "AzureADConnectHealthAgent",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"AzureADConnectHealthAgent\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 12,
+            "y": 15,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 208,
+          "title": "Netlogon",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"Netlogon\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 18,
+            "y": 15,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 209,
+          "title": "RpcSs",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"RpcSs\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 0,
+            "y": 18,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 210,
+          "title": "LanmanServer",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"LanmanServer\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 6,
+            "y": 18,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 211,
+          "title": "DFSR",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"DFSR\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 12,
+            "y": 18,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 212,
+          "title": "W32Time",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=\"W32Time\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parado",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ativo",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado do serviço Windows. A execução não comprova replicação, resolução DNS ou sincronização.",
+          "gridPos": {
+            "x": 18,
+            "y": 18,
+            "w": 6,
+            "h": 3
+          }
+        },
+        {
+          "id": 213,
+          "title": "Histórico dos serviços",
+          "type": "state-timeline",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=~\"NTDS|DNS|Kdc|ADSync|ADWS|AzureADConnectAgentUpdater|AzureADConnectHealthAgent|Netlogon|RpcSs|LanmanServer|DFSR|W32Time\"}",
+              "legendFormat": "{{name}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "fillOpacity": 90,
+                "lineWidth": 0,
+                "spanNulls": false
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Fora de execução",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Em execução",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "mergeValues": true,
+            "showValue": "never",
+            "rowHeight": 0.8,
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "description": "Lacunas indicam ausência de dados.",
+          "gridPos": {
+            "x": 0,
+            "y": 21,
+            "w": 15,
+            "h": 13
+          }
+        },
+        {
+          "id": 214,
+          "title": "Em execução · 24 h",
+          "type": "bargauge",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * avg_over_time(windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\",name=~\"NTDS|DNS|Kdc|ADSync|ADWS|AzureADConnectAgentUpdater|AzureADConnectHealthAgent|Netlogon|RpcSs|LanmanServer|DFSR|W32Time\"}[24h])",
+              "legendFormat": "{{name}}",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "—",
+              "color": {
+                "mode": "thresholds"
+              },
+              "min": 0,
+              "max": 100,
+              "decimals": 2,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "#F47677"
+                  },
+                  {
+                    "value": 99,
+                    "color": "#F2B34B"
+                  },
+                  {
+                    "value": 100,
+                    "color": "#37C999"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "horizontal",
+            "displayMode": "basic",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Percentual das amostras coletadas em execução. Períodos sem coleta ficam fora da conta.",
+          "gridPos": {
+            "x": 15,
+            "y": 21,
+            "w": 9,
+            "h": 13
+          }
+        },
+        {
+          "type": "row",
+          "id": 300,
+          "title": "Processamento e memória",
+          "collapsed": false,
+          "panels": [],
+          "gridPos": {
+            "x": 0,
+            "y": 34,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 19,
+          "title": "CPU · média de 5 min",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * (1 - avg(rate(windows_cpu_time_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",mode=\"idle\"}[5m])))",
+              "legendFormat": "Atual",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "100 * (1 - avg(rate(windows_cpu_time_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",mode=\"idle\"}[5m] offset 1d)))",
+              "legendFormat": "Há 24 h",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              },
+              "max": 100
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Atual"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Há 24 h"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "table",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            }
+          },
+          "description": "Linha tracejada no mesmo horário do dia anterior. Intervalos sem coleta ficam em branco.",
+          "gridPos": {
+            "x": 0,
+            "y": 35,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "id": 21,
+          "title": "RAM · uso físico",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * (1 - windows_memory_available_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"} / windows_memory_physical_total_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"})",
+              "legendFormat": "Atual",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "100 * (1 - windows_memory_available_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"} offset 1d / windows_memory_physical_total_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"} offset 1d)",
+              "legendFormat": "Há 24 h",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              },
+              "max": 100
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Atual"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Há 24 h"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "table",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            }
+          },
+          "description": "Linha tracejada no mesmo horário do dia anterior. Intervalos sem coleta ficam em branco.",
+          "gridPos": {
+            "x": 12,
+            "y": 35,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "id": 25,
+          "title": "Atividade por processador lógico",
+          "type": "status-history",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * (1 - rate(windows_cpu_time_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",mode=\"idle\"}[5m]))",
+              "legendFormat": "CPU {{core}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "—",
+              "color": {
+                "mode": "continuous-BlPu"
+              },
+              "min": 0,
+              "max": 100,
+              "decimals": 1,
+              "custom": {
+                "lineWidth": 0,
+                "fillOpacity": 94
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "showValue": "never",
+            "rowHeight": 0.85,
+            "colWidth": 0.94,
+            "legend": {
+              "showLegend": false
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "description": "Cada linha é um processador lógico. A cor representa o uso médio em cinco minutos.",
+          "maxDataPoints": 90,
+          "gridPos": {
+            "x": 0,
+            "y": 44,
+            "w": 24,
+            "h": 6
+          }
+        },
+        {
+          "id": 7,
+          "title": "Tempo de CPU por modo",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * avg by(mode) (rate(windows_cpu_time_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",mode!=\"idle\"}[5m]))",
+              "legendFormat": "{{mode}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              },
+              "max": 100
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "description": "Média entre processadores lógicos. As linhas não são somadas.",
+          "gridPos": {
+            "x": 0,
+            "y": 50,
+            "w": 8,
+            "h": 7
+          }
+        },
+        {
+          "id": 8,
+          "title": "Frequência reportada pelo Windows",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "avg(windows_cpu_core_frequency_mhz{job=\"windows-vm\",instance=\"10.100.20.10:9182\"})",
+              "legendFormat": "Média",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "max(windows_cpu_core_frequency_mhz{job=\"windows-vm\",instance=\"10.100.20.10:9182\"})",
+              "legendFormat": "Máxima",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: MHz",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Média"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Máxima"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "description": "O Windows pode expor uma frequência nominal constante, especialmente em VMs.",
+          "gridPos": {
+            "x": 8,
+            "y": 50,
+            "w": 8,
+            "h": 7
+          }
+        },
+        {
+          "id": 65,
+          "title": "Fila de processamento",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_system_processor_queue_length{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Aguardando CPU",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Aguardando CPU"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 50,
+            "w": 8,
+            "h": 7
+          }
+        },
+        {
+          "id": 9,
+          "title": "Memória física",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_memory_physical_total_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"} - windows_memory_available_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Em uso",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "windows_memory_available_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Disponível",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "C",
+              "expr": "windows_memory_cache_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Cache",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Em uso"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Disponível"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Cache"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#37C999"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "description": "Uso estimado pela memória total menos a disponível. O cache pode incluir memória reutilizável.",
+          "gridPos": {
+            "x": 0,
+            "y": 57,
+            "w": 8,
+            "h": 8
+          }
+        },
+        {
+          "id": 64,
+          "title": "Memória comprometida e limite",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_memory_committed_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Comprometida",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "windows_memory_commit_limit{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+              "legendFormat": "Limite",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Comprometida"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Limite"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 8,
+            "y": 57,
+            "w": 8,
+            "h": 8
+          }
+        },
+        {
+          "id": 14,
+          "title": "Paginação · páginas por segundo",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "rate(windows_memory_swap_pages_read_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[5m])",
+              "legendFormat": "Leitura",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "rate(windows_memory_swap_pages_written_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[5m])",
+              "legendFormat": "Gravação",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: pág/s",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Leitura"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Gravação"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 57,
+            "w": 8,
+            "h": 8
+          }
+        },
+        {
+          "type": "row",
+          "id": 301,
+          "title": "Armazenamento · volumes fixos",
+          "collapsed": false,
+          "panels": [],
+          "gridPos": {
+            "x": 0,
+            "y": 65,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 15,
+          "title": "Ocupação por volume",
+          "type": "bargauge",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "(100 * (1 - windows_logical_disk_free_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\"} / (windows_logical_disk_size_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\"} > 0))) * on(job,instance,volume) group_left(disk) windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "{{volume}} · disco {{disk}}",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "—",
+              "color": {
+                "mode": "thresholds"
+              },
+              "min": 0,
+              "decimals": 1,
+              "max": 100,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "#37C999"
+                  },
+                  {
+                    "value": 85,
+                    "color": "#F2B34B"
+                  },
+                  {
+                    "value": 95,
+                    "color": "#F47677"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "horizontal",
+            "displayMode": "basic",
+            "showUnfilled": true,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Apenas volumes fixos com letra. A unidade removível não entra nos cálculos.",
+          "gridPos": {
+            "x": 0,
+            "y": 66,
+            "w": 12,
+            "h": 5
+          }
+        },
+        {
+          "id": 23,
+          "title": "Espaço livre por volume",
+          "type": "bargauge",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_logical_disk_free_bytes{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\"} * on(job,instance,volume) group_left(disk) windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "{{volume}} · disco {{disk}}",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#35C4DE"
+              },
+              "min": 0,
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "horizontal",
+            "displayMode": "basic",
+            "showUnfilled": true,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Apenas volumes fixos com letra. A unidade removível não entra nos cálculos.",
+          "gridPos": {
+            "x": 12,
+            "y": 66,
+            "w": 12,
+            "h": 5
+          }
+        },
+        {
+          "id": 11,
+          "title": "Transferência por volume",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "rate(windows_logical_disk_read_bytes_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\"}[5m]) * on(job,instance,volume) group_left(disk) windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "Leitura {{volume}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "rate(windows_logical_disk_write_bytes_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\"}[5m]) * on(job,instance,volume) group_left(disk) windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "Gravação {{volume}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 71,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "id": 12,
+          "title": "Operações por volume",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "rate(windows_logical_disk_reads_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\"}[5m]) * on(job,instance,volume) group_left(disk) windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "Leitura {{volume}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "rate(windows_logical_disk_writes_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\"}[5m]) * on(job,instance,volume) group_left(disk) windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "Gravação {{volume}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "iops",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 71,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "id": 66,
+          "title": "Latência de leitura",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "(1000 * rate(windows_physical_disk_read_latency_seconds_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[5m]) / (rate(windows_physical_disk_reads_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[5m]) > 0)) * on(job,instance,disk) group_right windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "{{volume}} · disco {{disk}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "description": "Média por operação em cinco minutos. Sem operações, não há latência a calcular.",
+          "gridPos": {
+            "x": 0,
+            "y": 80,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 67,
+          "title": "Latência de gravação",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "(1000 * rate(windows_physical_disk_write_latency_seconds_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[5m]) / (rate(windows_physical_disk_writes_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[5m]) > 0)) * on(job,instance,disk) group_right windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "{{volume}} · disco {{disk}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "description": "Média por operação em cinco minutos. Sem operações, não há latência a calcular.",
+          "gridPos": {
+            "x": 12,
+            "y": 80,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 68,
+          "title": "Ocupação dos discos físicos",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "clamp(100 * (1 - rate(windows_physical_disk_idle_seconds_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}[5m])),0,100) * on(job,instance,disk) group_right windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "{{volume}} · disco {{disk}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              },
+              "max": 100
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 88,
+            "w": 12,
+            "h": 7
+          }
+        },
+        {
+          "id": 69,
+          "title": "Fila por disco",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "windows_physical_disk_requests_queued{job=\"windows-vm\",instance=\"10.100.20.10:9182\"} * on(job,instance,disk) group_right windows_logical_disk_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\",volume=~\"[A-Z]:\",type=\"fixed\"}",
+              "legendFormat": "{{volume}} · disco {{disk}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 88,
+            "w": 12,
+            "h": 7
+          }
+        },
+        {
+          "type": "row",
+          "id": 302,
+          "title": "Rede · tráfego e qualidade",
+          "collapsed": false,
+          "panels": [],
+          "gridPos": {
+            "x": 0,
+            "y": 95,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 70,
+          "title": "Recebido · 24 h",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "sum(increase(windows_net_bytes_received_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"}[24h]))",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#35C4DE"
+              },
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Soma das interfaces, exceto loopback e ISATAP. Interfaces virtuais podem contar o mesmo tráfego.",
+          "gridPos": {
+            "x": 0,
+            "y": 96,
+            "w": 12,
+            "h": 3
+          }
+        },
+        {
+          "id": 71,
+          "title": "Enviado · 24 h",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "sum(increase(windows_net_bytes_sent_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"}[24h]))",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A58AFF"
+              },
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Soma das interfaces, exceto loopback e ISATAP. Interfaces virtuais podem contar o mesmo tráfego.",
+          "gridPos": {
+            "x": 12,
+            "y": 96,
+            "w": 12,
+            "h": 3
+          }
+        },
+        {
+          "id": 13,
+          "title": "Tráfego por interface",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "rate(windows_net_bytes_received_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"}[5m]) * 8 and on(job,instance,nic) (windows_net_bytes_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"} > 0)",
+              "legendFormat": "↓ {{nic}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "rate(windows_net_bytes_sent_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"}[5m]) * 8 and on(job,instance,nic) (windows_net_bytes_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"} > 0)",
+              "legendFormat": "↑ {{nic}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bps",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "description": "Taxas em bits por segundo. Interfaces sem tráfego são omitidas.",
+          "gridPos": {
+            "x": 0,
+            "y": 99,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "id": 10,
+          "title": "Erros e descartes",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "sum(rate(windows_net_packets_received_errors_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"}[5m]))",
+              "legendFormat": "Entrada · erros",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "sum(rate(windows_net_packets_received_discarded_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"}[5m]))",
+              "legendFormat": "Entrada · descartes",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "C",
+              "expr": "sum(rate(windows_net_packets_outbound_errors_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"}[5m]))",
+              "legendFormat": "Saída · erros",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "D",
+              "expr": "sum(rate(windows_net_packets_outbound_discarded_total{job=\"windows-vm\",instance=\"10.100.20.10:9182\",nic!~\"(?i).*loopback.*|isatap.*\"}[5m]))",
+              "legendFormat": "Saída · descartes",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "pps",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Entrada · erros"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Entrada · descartes"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Saída · erros"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#37C999"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Saída · descartes"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#F2B34B"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 99,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "type": "row",
+          "id": 303,
+          "title": "Serviços Windows · revisar inicialização automática",
+          "collapsed": true,
+          "panels": [
+            {
+              "id": 59,
+              "title": "Serviços em execução",
+              "type": "stat",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "refId": "A",
+                  "expr": "sum(windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"running\"})",
+                  "legendFormat": "Valor",
+                  "instant": true,
+                  "range": false,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "noValue": "Sem dados",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#37C999"
+                  },
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                }
+              },
+              "gridPos": {
+                "x": 0,
+                "y": 109,
+                "w": 12,
+                "h": 3
+              }
+            },
+            {
+              "id": 60,
+              "title": "Automáticos parados",
+              "type": "stat",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "refId": "A",
+                  "expr": "count((windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"stopped\"} == 1) and on(job,instance,name) (windows_service_start_mode{job=\"windows-vm\",instance=\"10.100.20.10:9182\",start_mode=\"auto\"} == 1)) or (0 * count(windows_service_start_mode{job=\"windows-vm\",instance=\"10.100.20.10:9182\",start_mode=\"auto\"}) and count(windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"stopped\"}))",
+                  "legendFormat": "Valor",
+                  "instant": true,
+                  "range": false,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "noValue": "Sem dados",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#F2B34B"
+                  },
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                }
+              },
+              "description": "Revisar serviços por gatilho antes de interpretar uma parada como falha.",
+              "gridPos": {
+                "x": 12,
+                "y": 109,
+                "w": 12,
+                "h": 3
+              }
+            },
+            {
+              "id": 72,
+              "title": "Serviços automáticos fora de execução",
+              "type": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "refId": "A",
+                  "expr": "((windows_service_state{job=\"windows-vm\",instance=\"10.100.20.10:9182\",state=\"stopped\"} == 1) and on(job,instance,name) (windows_service_start_mode{job=\"windows-vm\",instance=\"10.100.20.10:9182\",start_mode=\"auto\"} == 1)) * on(job,instance,name) group_left(display_name) windows_service_info{job=\"windows-vm\",instance=\"10.100.20.10:9182\"}",
+                  "legendFormat": "",
+                  "instant": true,
+                  "range": false,
+                  "editorMode": "code",
+                  "format": "table"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "noValue": "—",
+                  "color": {
+                    "mode": "palette-classic"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+              },
+              "description": "Lista para revisão. Alguns serviços são iniciados por gatilho e podem parar normalmente. A lista fica vazia quando não há correspondências.",
+              "transformations": [
+                {
+                  "id": "filterFieldsByName",
+                  "options": {
+                    "include": {
+                      "names": [
+                        "name",
+                        "display_name"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "organize",
+                  "options": {
+                    "indexByName": {
+                      "name": 0,
+                      "display_name": 1
+                    },
+                    "renameByName": {
+                      "name": "Serviço",
+                      "display_name": "Nome no Windows"
+                    }
+                  }
+                }
+              ],
+              "gridPos": {
+                "x": 0,
+                "y": 112,
+                "w": 24,
+                "h": 9
+              }
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 108,
+            "w": 24,
+            "h": 1
+          }
+        }
+      ],
+      "refresh": "1m",
+      "schemaVersion": 39,
+      "tags": [
+        "windows",
+        "windows_exporter",
+        "prometheus"
+      ],
+      "templating": {
+        "list": []
+      },
+      "time": {
+        "from": "now-1h",
+        "to": "now"
+      },
+      "timezone": "America/Sao_Paulo",
+      "title": "Windows Server - Advanced",
+      "uid": "windows-server-advanced",
+      "version": 2,
+      "graphTooltip": 1
+    }
