@@ -23,7 +23,7 @@ data:
       ],
       "timezone": "America/Sao_Paulo",
       "schemaVersion": 42,
-      "version": 1,
+      "version": 3,
       "editable": true,
       "graphTooltip": 1,
       "liveNow": true,
@@ -78,7 +78,7 @@ data:
             "x": 0,
             "y": 0,
             "w": 24,
-            "h": 2
+            "h": 3
           },
           "fieldConfig": {
             "defaults": {},
@@ -87,8 +87,8 @@ data:
           "targets": [],
           "options": {
             "afterRender": "",
-            "content": "\n<div class=\"deye-noc\">\n  <div class=\"deye-brand\"><span class=\"deye-mark\">☀</span><div><b>DEYE SOLAR</b><small>COCKPIT NOC · SOLARMAN V5 + PROMETHEUS + POSTGRESQL</small></div></div>\n  <div class=\"deye-live\"><i></i> AO VIVO <span>Exporter 60s · refresh 30s</span></div>\n</div>\n",
-            "defaultContent": "\n<div class=\"deye-noc\">\n  <div class=\"deye-brand\"><span class=\"deye-mark\">☀</span><div><b>DEYE SOLAR</b><small>COCKPIT NOC · SOLARMAN V5 + PROMETHEUS + POSTGRESQL</small></div></div>\n  <div class=\"deye-live\"><i></i> AO VIVO <span>Exporter 60s · refresh 30s</span></div>\n</div>\n",
+            "content": "<div class=\"solar-strip\"><strong>DEYE Solar</strong><span>Geração fotovoltaica</span><small>O inversor pode ficar sem leitura à noite.</small></div>",
+            "defaultContent": "<div class=\"solar-strip\"><strong>DEYE Solar</strong><span>Geração fotovoltaica</span><small>O inversor pode ficar sem leitura à noite.</small></div>",
             "editor": {
               "format": "auto",
               "height": 180,
@@ -100,18 +100,18 @@ data:
             ],
             "helpers": "",
             "renderMode": "allData",
-            "styles": "\n.deye-noc{height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 9px;border-bottom:1px solid #27303c;font:11px Inter,system-ui,sans-serif;color:#8e9aae;letter-spacing:.06em}.deye-brand{display:flex;align-items:center;gap:11px}.deye-brand b{font-size:14px;color:#e6edf7}.deye-brand small{display:block;font-size:8px;color:#69778b;margin-top:3px;letter-spacing:.08em}.deye-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:#2a230d;border:1px solid #6e5a1a;color:#f5b73f;font-size:19px}.deye-live{font-weight:700;color:#45d3a1}.deye-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#45d3a1;box-shadow:0 0 8px #45d3a1;margin-right:5px}.deye-live span{font-weight:400;color:#69778b;margin-left:14px;letter-spacing:0}\n",
+            "styles": ".solar-strip{display:flex;align-items:center;gap:18px;box-sizing:border-box;height:60px;padding:0 20px;background:linear-gradient(105deg,#382C1D,#111c2c 75%);border-left:4px solid #F5B84B;border-radius:6px;color:#edf4ff;font:500 14px system-ui,sans-serif}\n.solar-strip strong{font-size:19px;letter-spacing:.01em;white-space:nowrap}\n.solar-strip span{color:#F5B84B;font-size:13px}\n.solar-strip small{margin-left:auto;font-size:13px;color:#c4cfde}\n@media(max-width:900px){.solar-strip small{display:none}}\n@media(max-width:560px){.solar-strip span{display:none}}",
             "wrap": false
           }
         },
         {
           "id": 2,
-          "title": "☀️ Usina Solar — Agora",
+          "title": "Visão geral",
           "type": "row",
           "collapsed": false,
           "gridPos": {
             "x": 0,
-            "y": 2,
+            "y": 3,
             "w": 24,
             "h": 1
           },
@@ -119,7 +119,7 @@ data:
         },
         {
           "id": 3,
-          "title": "Potência solar instantânea",
+          "title": "Potência agora",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -127,7 +127,7 @@ data:
           },
           "gridPos": {
             "x": 0,
-            "y": 3,
+            "y": 4,
             "w": 4,
             "h": 4
           },
@@ -138,8 +138,9 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})",
-              "range": true
+              "expr": "(sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) and on() (deye_inverter_up{job=\"deye-exporter\"} == 1)",
+              "range": false,
+              "instant": true
             }
           ],
           "fieldConfig": {
@@ -158,17 +159,18 @@ data:
               "overrides": [],
               "color": {
                 "mode": "fixed",
-                "fixedColor": "#eab308"
+                "fixedColor": "#F5B84B"
               },
               "unit": "watt",
-              "decimals": 1
+              "decimals": 1,
+              "noValue": "—"
             },
             "overrides": []
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
+            "graphMode": "none",
+            "justifyMode": "center",
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
@@ -179,14 +181,14 @@ data:
               "values": false
             },
             "showPercentChange": false,
-            "textMode": "auto",
+            "textMode": "value",
             "wideLayout": true
           },
           "description": "Soma das entradas PV1 + PV2 (potência DC calculada pelo exporter)."
         },
         {
           "id": 4,
-          "title": "Energia produzida hoje",
+          "title": "Contador diário",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -194,7 +196,7 @@ data:
           },
           "gridPos": {
             "x": 4,
-            "y": 3,
+            "y": 4,
             "w": 4,
             "h": 4
           },
@@ -224,7 +226,8 @@ data:
               ],
               "overrides": [],
               "color": {
-                "mode": "thresholds"
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
               },
               "thresholds": {
                 "mode": "absolute",
@@ -243,7 +246,7 @@ data:
           "options": {
             "colorMode": "value",
             "graphMode": "area",
-            "justifyMode": "auto",
+            "justifyMode": "center",
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
@@ -254,14 +257,14 @@ data:
               "values": false
             },
             "showPercentChange": false,
-            "textMode": "auto",
+            "textMode": "value",
             "wideLayout": true
           },
-          "description": "Contador diário do inversor; zera à meia-noite."
+          "description": "Último valor válido no intervalo. Antes da primeira geração do dia, o inversor pode manter o total anterior."
         },
         {
           "id": 5,
-          "title": "Pico de potência (24h)",
+          "title": "Pico em 24 h",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -269,7 +272,7 @@ data:
           },
           "gridPos": {
             "x": 8,
-            "y": 3,
+            "y": 4,
             "w": 4,
             "h": 4
           },
@@ -310,7 +313,7 @@ data:
           "options": {
             "colorMode": "value",
             "graphMode": "none",
-            "justifyMode": "auto",
+            "justifyMode": "center",
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
@@ -321,14 +324,14 @@ data:
               "values": false
             },
             "showPercentChange": false,
-            "textMode": "auto",
+            "textMode": "value",
             "wideLayout": true
           },
           "description": "Maior potência instantânea registrada nas últimas 24h."
         },
         {
           "id": 6,
-          "title": "Energia histórica acumulada",
+          "title": "Total do inversor",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -336,7 +339,7 @@ data:
           },
           "gridPos": {
             "x": 12,
-            "y": 3,
+            "y": 4,
             "w": 4,
             "h": 4
           },
@@ -367,7 +370,7 @@ data:
               "overrides": [],
               "color": {
                 "mode": "fixed",
-                "fixedColor": "blue"
+                "fixedColor": "#52B6F6"
               },
               "unit": "kwatth",
               "decimals": 1
@@ -376,93 +379,8 @@ data:
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "percentChangeColorMode": "standard",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "showPercentChange": false,
-            "textMode": "auto",
-            "wideLayout": true
-          },
-          "description": "Leitura vitalícia do inversor (registrador interno)."
-        },
-        {
-          "id": 7,
-          "title": "Estado do inversor",
-          "type": "stat",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "x": 16,
-            "y": 3,
-            "w": 4,
-            "h": 4
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "deye_inverter_up{job=\"deye-exporter\"}",
-              "range": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "mappings": [
-                {
-                  "options": {
-                    "0": {
-                      "color": "red",
-                      "index": 1,
-                      "text": "⚠ OFFLINE"
-                    },
-                    "1": {
-                      "color": "green",
-                      "index": 0,
-                      "text": "✔ ONLINE"
-                    }
-                  },
-                  "type": "value"
-                },
-                {
-                  "options": {
-                    "match": "null",
-                    "result": {
-                      "text": "—"
-                    }
-                  },
-                  "type": "special"
-                },
-                {
-                  "options": {
-                    "match": "null",
-                    "result": {
-                      "text": "—"
-                    }
-                  },
-                  "type": "special"
-                }
-              ],
-              "overrides": []
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "background",
             "graphMode": "none",
-            "justifyMode": "auto",
+            "justifyMode": "center",
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
@@ -476,11 +394,89 @@ data:
             "textMode": "value",
             "wideLayout": true
           },
-          "description": "1 = último polling Modbus bem-sucedido; 0 = falha de comunicação."
+          "description": "Última leitura válida do contador vitalício no intervalo selecionado."
+        },
+        {
+          "id": 7,
+          "title": "Comunicação",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 4,
+            "w": 4,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "deye_inverter_up{job=\"deye-exporter\"}",
+              "range": false,
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                {
+                  "options": {
+                    "0": {
+                      "color": "gray",
+                      "index": 1,
+                      "text": "Sem leitura"
+                    },
+                    "1": {
+                      "color": "#39C7A6",
+                      "index": 0,
+                      "text": "Conectado"
+                    }
+                  },
+                  "type": "value"
+                },
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "text": "—"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "overrides": [],
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "percentChangeColorMode": "standard",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showPercentChange": false,
+            "textMode": "value",
+            "wideLayout": true
+          },
+          "description": "Sem leitura é comum à noite. Durante a geração, confira a última leitura e o diagnóstico da coleta."
         },
         {
           "id": 8,
-          "title": "Última coleta há",
+          "title": "Última leitura há",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -488,7 +484,7 @@ data:
           },
           "gridPos": {
             "x": 20,
-            "y": 3,
+            "y": 4,
             "w": 4,
             "h": 4
           },
@@ -500,7 +496,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "time() - deye_last_success_timestamp_seconds{job=\"deye-exporter\"}",
-              "range": true
+              "range": false,
+              "instant": true
             }
           ],
           "fieldConfig": {
@@ -518,7 +515,8 @@ data:
               ],
               "overrides": [],
               "color": {
-                "mode": "thresholds"
+                "mode": "fixed",
+                "fixedColor": "#94A3B8"
               },
               "thresholds": {
                 "mode": "absolute",
@@ -538,14 +536,15 @@ data:
                 ]
               },
               "unit": "s",
-              "decimals": 0
+              "decimals": 0,
+              "noValue": "—"
             },
             "overrides": []
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
+            "graphMode": "none",
+            "justifyMode": "center",
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
@@ -556,19 +555,788 @@ data:
               "values": false
             },
             "showPercentChange": false,
-            "textMode": "auto",
+            "textMode": "value",
             "wideLayout": true
           },
           "description": "Segundos desde o último polling OK (métrica dedicada do exporter)."
         },
         {
-          "id": 9,
-          "title": "⚡ Saída AC / Rede",
+          "id": 15,
+          "title": "Geração solar",
           "type": "row",
           "collapsed": false,
           "gridPos": {
             "x": 0,
-            "y": 7,
+            "y": 8,
+            "w": 24,
+            "h": 1
+          },
+          "panels": []
+        },
+        {
+          "id": 16,
+          "title": "Potência · composição e comparação com 24 h antes",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 9,
+            "w": 15,
+            "h": 9
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(deye_pv1_power_watts{job=\"deye-exporter\"})",
+              "range": true,
+              "legendFormat": "PV1"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(deye_pv2_power_watts{job=\"deye-exporter\"})",
+              "range": true,
+              "legendFormat": "PV2"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})",
+              "range": true,
+              "legendFormat": "Potência total"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(deye_pv1_power_watts{job=\"deye-exporter\"} offset 1d) + sum(deye_pv2_power_watts{job=\"deye-exporter\"} offset 1d)",
+              "range": true,
+              "legendFormat": "Total há 24 h"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 5,
+                "gradientMode": "opacity",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "showValues": false,
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "unit": "watt",
+              "decimals": 0,
+              "min": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "A"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52B6F6"
+                    }
+                  },
+                  {
+                    "id": "custom.stacking",
+                    "value": {
+                      "mode": "normal",
+                      "group": "pv"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 45
+                  },
+                  {
+                    "id": "custom.gradientMode",
+                    "value": "none"
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B19AFA"
+                    }
+                  },
+                  {
+                    "id": "custom.stacking",
+                    "value": {
+                      "mode": "normal",
+                      "group": "pv"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 45
+                  },
+                  {
+                    "id": "custom.gradientMode",
+                    "value": "none"
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#F5B84B"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 3
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "D"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#9BA9BD"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "As áreas empilhadas representam as entradas PV1 e PV2. A linha dourada mostra a soma atual. O tracejado compara o mesmo horário do dia anterior."
+        },
+        {
+          "id": 45,
+          "title": "Geração diária · duas semanas",
+          "type": "barchart",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "gridPos": {
+            "x": 15,
+            "y": 9,
+            "w": 9,
+            "h": 9
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "rawSql": "WITH dias AS (\n  SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date - n AS dia\n  FROM generate_series(1, 7) AS n\n)\nSELECT to_char(dia, 'DD/MM') AS \"Dia\", a.production_kwh AS \"Últimos 7 dias\",\n       b.production_kwh AS \"7 dias antes\"\nFROM dias LEFT JOIN public.solar_daily_production a\n  ON a.production_date = dia AND a.device_sn = '2405054309'\nLEFT JOIN public.solar_daily_production b\n  ON b.production_date = dia - 7 AND b.device_sn = '2405054309'\nORDER BY dia",
+              "format": "table",
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#F5B84B"
+              },
+              "min": 0,
+              "decimals": 1
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "7 dias antes"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#758BA9"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "description": "Cada par compara a data indicada com sete dias antes. Apenas dias fechados. A falta de barra pode indicar ausência de leitura. Consulte o calendário para distinguir zeros.",
+          "options": {
+            "orientation": "vertical",
+            "xField": "Dia",
+            "showValue": "never",
+            "stacking": "none",
+            "groupWidth": 0.83,
+            "barWidth": 0.88,
+            "barRadius": 0.15,
+            "fullHighlight": true,
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 17,
+          "title": "Energia acumulada · comparação com 24 h antes",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 18,
+            "w": 15,
+            "h": 7
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "deye_energy_today_kwh{job=\"deye-exporter\"}",
+              "range": true,
+              "legendFormat": "Energia diária"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "deye_energy_today_kwh{job=\"deye-exporter\"} offset 1d",
+              "range": true,
+              "legendFormat": "Há 24 h"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 18,
+                "gradientMode": "opacity",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "stepAfter",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "showValues": false,
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "unit": "kwatth",
+              "decimals": 2,
+              "min": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A0AEC4"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Contador do inversor em kWh. A linha tracejada mostra o valor 24 h antes. O contador pode manter a leitura anterior até o início da geração."
+        },
+        {
+          "id": 18,
+          "title": "Energia por janela de 24 h",
+          "type": "bargauge",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 15,
+            "y": 18,
+            "w": 9,
+            "h": 7
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 0d)",
+              "range": true,
+              "legendFormat": "últimas 24h"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 1d)",
+              "range": true,
+              "legendFormat": "-1d"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 2d)",
+              "range": true,
+              "legendFormat": "-2d"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 3d)",
+              "range": true,
+              "legendFormat": "-3d"
+            },
+            {
+              "refId": "E",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 4d)",
+              "range": true,
+              "legendFormat": "-4d"
+            },
+            {
+              "refId": "F",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 5d)",
+              "range": true,
+              "legendFormat": "-5d"
+            },
+            {
+              "refId": "G",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 6d)",
+              "range": true,
+              "legendFormat": "-6d"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [],
+              "overrides": [],
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "kwatth",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "displayMode": "basic",
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": false
+            },
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": false
+          },
+          "description": "Produção por janela móvel de 24h calculada do contador vitalício. Janelas anteriores à implantação do exporter ficam vazias e se preenchem com o tempo; para o histórico completo ver SOLARMAN."
+        },
+        {
+          "id": 46,
+          "title": "Calendário de geração · 8 semanas (kWh)",
+          "type": "table",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 25,
+            "w": 24,
+            "h": 10
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "rawSql": "WITH periodo AS (\n SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date AS hoje\n), dias AS (\n SELECT hoje, date_trunc('week', (hoje-1)::timestamp)::date - 49 + n AS dia\n FROM periodo CROSS JOIN generate_series(0,55) n\n), dados AS (\n SELECT dia, date_trunc('week',dia::timestamp)::date AS semana,\n        CASE WHEN dia < hoje THEN production_kwh END AS valor\n FROM dias LEFT JOIN public.solar_daily_production\n ON production_date=dia AND device_sn='2405054309'\n)\nSELECT to_char(semana,'DD/MM') AS \"Semana de\",\n max(valor) FILTER (WHERE dia-semana=0) AS \"Seg\",\n max(valor) FILTER (WHERE dia-semana=1) AS \"Ter\",\n max(valor) FILTER (WHERE dia-semana=2) AS \"Qua\",\n max(valor) FILTER (WHERE dia-semana=3) AS \"Qui\",\n max(valor) FILTER (WHERE dia-semana=4) AS \"Sex\",\n max(valor) FILTER (WHERE dia-semana=5) AS \"Sáb\",\n max(valor) FILTER (WHERE dia-semana=6) AS \"Dom\"\nFROM dados GROUP BY semana ORDER BY semana",
+              "format": "table",
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "center",
+                "minWidth": 70
+              },
+              "noValue": "—"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "number"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 25
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "continuous-YlRd"
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "basic"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Semana de"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 115
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": false
+            }
+          },
+          "description": "A data à esquerda indica a segunda-feira. Cores mais intensas indicam maior geração, com escala até 25 kWh. O traço indica ausência de medição ou dia ainda não encerrado. Zero é uma medição válida."
+        },
+        {
+          "id": 37,
+          "title": "Comparativo mensal 2025 × 2026",
+          "type": "barchart",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 35,
+            "w": 24,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "rawSql": "WITH meses AS (\n  SELECT m, (ARRAY['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'])[m] AS nome\n  FROM generate_series(1,12) AS m\n)\nSELECT nome AS \"Mês\",\n  round(sum(production_kwh) FILTER (WHERE production_date < DATE '2026-01-01'),1) AS \"2025\",\n  round(sum(production_kwh) FILTER (WHERE production_date >= DATE '2026-01-01'),1) AS \"2026\"\nFROM meses LEFT JOIN public.solar_daily_production\n  ON extract(month FROM production_date) = m AND device_sn='2405054309'\n  AND production_date >= DATE '2025-01-01' AND production_date < DATE '2027-01-01'\nGROUP BY m,nome ORDER BY m",
+              "format": "table",
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "mappings": [],
+              "unit": "kwatth",
+              "decimals": 1
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "2025"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52B6F6"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "2026"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#F5B84B"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "description": "Soma das leituras existentes de cada mês. Meses incompletos podem ter totais menores. Confira os dias ausentes no histórico.",
+          "options": {
+            "orientation": "auto",
+            "xField": "Mês",
+            "showValue": "auto",
+            "stacking": "none",
+            "groupWidth": 0.7,
+            "barWidth": 0.9,
+            "barRadius": 0.15,
+            "fullHighlight": true,
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 9,
+          "title": "Rede elétrica · corrente alternada",
+          "type": "row",
+          "collapsed": false,
+          "gridPos": {
+            "x": 0,
+            "y": 43,
             "w": 24,
             "h": 1
           },
@@ -584,7 +1352,7 @@ data:
           },
           "gridPos": {
             "x": 0,
-            "y": 8,
+            "y": 44,
             "w": 8,
             "h": 5
           },
@@ -595,8 +1363,9 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "deye_ac_voltage_volts{job=\"deye-exporter\"}",
-              "range": true
+              "expr": "(deye_ac_voltage_volts{job=\"deye-exporter\"}) and on() (deye_inverter_up{job=\"deye-exporter\"} == 1)",
+              "range": false,
+              "instant": true
             }
           ],
           "fieldConfig": {
@@ -626,7 +1395,8 @@ data:
               "unit": "volt",
               "min": 0,
               "max": 300,
-              "decimals": 1
+              "decimals": 1,
+              "noValue": "—"
             },
             "overrides": []
           },
@@ -656,7 +1426,7 @@ data:
           },
           "gridPos": {
             "x": 8,
-            "y": 8,
+            "y": 44,
             "w": 8,
             "h": 5
           },
@@ -667,8 +1437,9 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "deye_ac_current_amperes{job=\"deye-exporter\"}",
-              "range": true
+              "expr": "(deye_ac_current_amperes{job=\"deye-exporter\"}) and on() (deye_inverter_up{job=\"deye-exporter\"} == 1)",
+              "range": false,
+              "instant": true
             }
           ],
           "fieldConfig": {
@@ -698,7 +1469,8 @@ data:
               "unit": "amp",
               "min": 0,
               "max": 30,
-              "decimals": 1
+              "decimals": 1,
+              "noValue": "—"
             },
             "overrides": []
           },
@@ -728,7 +1500,7 @@ data:
           },
           "gridPos": {
             "x": 16,
-            "y": 8,
+            "y": 44,
             "w": 8,
             "h": 5
           },
@@ -739,8 +1511,9 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "deye_ac_frequency_hertz{job=\"deye-exporter\"}",
-              "range": true
+              "expr": "(deye_ac_frequency_hertz{job=\"deye-exporter\"}) and on() (deye_inverter_up{job=\"deye-exporter\"} == 1)",
+              "range": false,
+              "instant": true
             }
           ],
           "fieldConfig": {
@@ -778,7 +1551,8 @@ data:
               "unit": "hertz",
               "min": 58,
               "max": 62,
-              "decimals": 2
+              "decimals": 2,
+              "noValue": "—"
             },
             "overrides": []
           },
@@ -801,7 +1575,7 @@ data:
         },
         {
           "id": 13,
-          "title": "Histórico de tensão AC",
+          "title": "Tensão da rede",
           "type": "timeseries",
           "datasource": {
             "type": "prometheus",
@@ -809,7 +1583,7 @@ data:
           },
           "gridPos": {
             "x": 0,
-            "y": 13,
+            "y": 49,
             "w": 12,
             "h": 7
           },
@@ -828,7 +1602,8 @@ data:
           "fieldConfig": {
             "defaults": {
               "color": {
-                "mode": "palette-classic"
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
               },
               "custom": {
                 "axisBorderShow": false,
@@ -839,7 +1614,7 @@ data:
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 18,
+                "fillOpacity": 5,
                 "gradientMode": "opacity",
                 "hideFrom": {
                   "legend": false,
@@ -847,7 +1622,7 @@ data:
                   "viz": false
                 },
                 "insertNulls": false,
-                "lineInterpolation": "smooth",
+                "lineInterpolation": "linear",
                 "lineWidth": 2,
                 "pointSize": 5,
                 "scaleDistribution": {
@@ -855,7 +1630,7 @@ data:
                 },
                 "showPoints": "never",
                 "showValues": false,
-                "spanNulls": true,
+                "spanNulls": false,
                 "stacking": {
                   "group": "A",
                   "mode": "none"
@@ -872,13 +1647,13 @@ data:
           },
           "options": {
             "legend": {
-              "calcs": [
-                "lastNotNull",
-                "max"
-              ],
+              "showLegend": true,
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "calcs": [
+                "min",
+                "max"
+              ]
             },
             "tooltip": {
               "mode": "multi",
@@ -888,7 +1663,7 @@ data:
         },
         {
           "id": 14,
-          "title": "Histórico de frequência AC",
+          "title": "Frequência da rede",
           "type": "timeseries",
           "datasource": {
             "type": "prometheus",
@@ -896,7 +1671,7 @@ data:
           },
           "gridPos": {
             "x": 12,
-            "y": 13,
+            "y": 49,
             "w": 12,
             "h": 7
           },
@@ -915,7 +1690,8 @@ data:
           "fieldConfig": {
             "defaults": {
               "color": {
-                "mode": "palette-classic"
+                "mode": "fixed",
+                "fixedColor": "#B19AFA"
               },
               "custom": {
                 "axisBorderShow": false,
@@ -926,7 +1702,7 @@ data:
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 18,
+                "fillOpacity": 5,
                 "gradientMode": "opacity",
                 "hideFrom": {
                   "legend": false,
@@ -934,7 +1710,7 @@ data:
                   "viz": false
                 },
                 "insertNulls": false,
-                "lineInterpolation": "smooth",
+                "lineInterpolation": "linear",
                 "lineWidth": 2,
                 "pointSize": 5,
                 "scaleDistribution": {
@@ -942,7 +1718,7 @@ data:
                 },
                 "showPoints": "never",
                 "showValues": false,
-                "spanNulls": true,
+                "spanNulls": false,
                 "stacking": {
                   "group": "A",
                   "mode": "none"
@@ -959,13 +1735,13 @@ data:
           },
           "options": {
             "legend": {
-              "calcs": [
-                "lastNotNull",
-                "max"
-              ],
+              "showLegend": true,
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "calcs": [
+                "min",
+                "max"
+              ]
             },
             "tooltip": {
               "mode": "multi",
@@ -974,374 +1750,13 @@ data:
           }
         },
         {
-          "id": 15,
-          "title": "📈 Produção Fotovoltaica",
-          "type": "row",
-          "collapsed": false,
-          "gridPos": {
-            "x": 0,
-            "y": 20,
-            "w": 24,
-            "h": 1
-          },
-          "panels": []
-        },
-        {
-          "id": 16,
-          "title": "Curva de potência solar — PV1 + PV2",
-          "type": "timeseries",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 21,
-            "w": 24,
-            "h": 9
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "deye_pv1_power_watts{job=\"deye-exporter\"}",
-              "range": true,
-              "legendFormat": "PV1"
-            },
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "deye_pv2_power_watts{job=\"deye-exporter\"}",
-              "range": true,
-              "legendFormat": "PV2"
-            },
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})",
-              "range": true,
-              "legendFormat": "Potência total"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 18,
-                "gradientMode": "opacity",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "smooth",
-                "lineWidth": 2,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "showPoints": "never",
-                "showValues": false,
-                "spanNulls": true,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "mappings": [],
-              "unit": "watt",
-              "decimals": 1
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Potência total"
-                },
-                "properties": [
-                  {
-                    "id": "custom.lineWidth",
-                    "value": 3
-                  },
-                  {
-                    "id": "custom.fillOpacity",
-                    "value": 0
-                  },
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#eab308"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "legend": {
-              "calcs": [
-                "lastNotNull",
-                "max",
-                "mean"
-              ],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "description": "Potência DC calculada (V × A) por string + soma."
-        },
-        {
-          "id": 17,
-          "title": "Energia produzida no dia (acumulado)",
-          "type": "timeseries",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 30,
-            "w": 24,
-            "h": 7
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "deye_energy_today_kwh{job=\"deye-exporter\"}",
-              "range": true,
-              "legendFormat": "Energia diária"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 35,
-                "gradientMode": "opacity",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "smooth",
-                "lineWidth": 2,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "showPoints": "never",
-                "showValues": false,
-                "spanNulls": true,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "mappings": [],
-              "unit": "kwatth",
-              "decimals": 2
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "calcs": [
-                "lastNotNull",
-                "max"
-              ],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "description": "Rampa do contador diário do inversor; platô = fim da geração do dia."
-        },
-        {
-          "id": 18,
-          "title": "Produção — janelas móveis de 24h (ao vivo)",
-          "type": "bargauge",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 37,
-            "w": 24,
-            "h": 5
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 0d)",
-              "range": true,
-              "legendFormat": "últimas 24h"
-            },
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 1d)",
-              "range": true,
-              "legendFormat": "-1d"
-            },
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 2d)",
-              "range": true,
-              "legendFormat": "-2d"
-            },
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 3d)",
-              "range": true,
-              "legendFormat": "-3d"
-            },
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 4d)",
-              "range": true,
-              "legendFormat": "-4d"
-            },
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 5d)",
-              "range": true,
-              "legendFormat": "-5d"
-            },
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "increase(deye_energy_total_kwh{job=\"deye-exporter\"}[1d] offset 6d)",
-              "range": true,
-              "legendFormat": "-6d"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "mappings": [],
-              "overrides": [],
-              "color": {
-                "mode": "thresholds"
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "unit": "kwatth",
-              "decimals": 1
-            },
-            "overrides": []
-          },
-          "options": {
-            "displayMode": "gradient",
-            "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": false
-            },
-            "orientation": "horizontal",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "showUnfilled": true
-          },
-          "description": "Produção por janela móvel de 24h calculada do contador vitalício. Janelas anteriores à implantação do exporter ficam vazias e se preenchem com o tempo; para o histórico completo ver SOLARMAN."
-        },
-        {
           "id": 19,
-          "title": "🔌 Strings DC / MPPT",
+          "title": "Entradas solares · corrente contínua",
           "type": "row",
           "collapsed": false,
           "gridPos": {
             "x": 0,
-            "y": 42,
+            "y": 61,
             "w": 24,
             "h": 1
           },
@@ -1357,7 +1772,7 @@ data:
           },
           "gridPos": {
             "x": 0,
-            "y": 43,
+            "y": 62,
             "w": 8,
             "h": 8
           },
@@ -1373,7 +1788,7 @@ data:
               "legendFormat": "PV1"
             },
             {
-              "refId": "A",
+              "refId": "B",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -1397,7 +1812,7 @@ data:
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 18,
+                "fillOpacity": 5,
                 "gradientMode": "opacity",
                 "hideFrom": {
                   "legend": false,
@@ -1405,7 +1820,7 @@ data:
                   "viz": false
                 },
                 "insertNulls": false,
-                "lineInterpolation": "smooth",
+                "lineInterpolation": "linear",
                 "lineWidth": 2,
                 "pointSize": 5,
                 "scaleDistribution": {
@@ -1413,7 +1828,7 @@ data:
                 },
                 "showPoints": "never",
                 "showValues": false,
-                "spanNulls": true,
+                "spanNulls": false,
                 "stacking": {
                   "group": "A",
                   "mode": "none"
@@ -1424,19 +1839,61 @@ data:
               },
               "mappings": [],
               "unit": "watt",
-              "decimals": 1
+              "decimals": 1,
+              "min": 0
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV1"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52B6F6"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV2"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B19AFA"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "legend": {
-              "calcs": [
-                "lastNotNull",
-                "max"
-              ],
+              "showLegend": true,
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "calcs": [
+                "min",
+                "max"
+              ]
             },
             "tooltip": {
               "mode": "multi",
@@ -1454,7 +1911,7 @@ data:
           },
           "gridPos": {
             "x": 8,
-            "y": 43,
+            "y": 62,
             "w": 8,
             "h": 8
           },
@@ -1470,7 +1927,7 @@ data:
               "legendFormat": "PV1"
             },
             {
-              "refId": "A",
+              "refId": "B",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -1494,7 +1951,7 @@ data:
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 18,
+                "fillOpacity": 5,
                 "gradientMode": "opacity",
                 "hideFrom": {
                   "legend": false,
@@ -1502,7 +1959,7 @@ data:
                   "viz": false
                 },
                 "insertNulls": false,
-                "lineInterpolation": "smooth",
+                "lineInterpolation": "linear",
                 "lineWidth": 2,
                 "pointSize": 5,
                 "scaleDistribution": {
@@ -1510,7 +1967,7 @@ data:
                 },
                 "showPoints": "never",
                 "showValues": false,
-                "spanNulls": true,
+                "spanNulls": false,
                 "stacking": {
                   "group": "A",
                   "mode": "none"
@@ -1521,19 +1978,61 @@ data:
               },
               "mappings": [],
               "unit": "volt",
-              "decimals": 1
+              "decimals": 1,
+              "min": 0
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV1"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52B6F6"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV2"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B19AFA"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "legend": {
-              "calcs": [
-                "lastNotNull",
-                "max"
-              ],
+              "showLegend": true,
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "calcs": [
+                "min",
+                "max"
+              ]
             },
             "tooltip": {
               "mode": "multi",
@@ -1551,7 +2050,7 @@ data:
           },
           "gridPos": {
             "x": 16,
-            "y": 43,
+            "y": 62,
             "w": 8,
             "h": 8
           },
@@ -1567,7 +2066,7 @@ data:
               "legendFormat": "PV1"
             },
             {
-              "refId": "A",
+              "refId": "B",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -1591,7 +2090,7 @@ data:
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 18,
+                "fillOpacity": 5,
                 "gradientMode": "opacity",
                 "hideFrom": {
                   "legend": false,
@@ -1599,7 +2098,7 @@ data:
                   "viz": false
                 },
                 "insertNulls": false,
-                "lineInterpolation": "smooth",
+                "lineInterpolation": "linear",
                 "lineWidth": 2,
                 "pointSize": 5,
                 "scaleDistribution": {
@@ -1607,7 +2106,7 @@ data:
                 },
                 "showPoints": "never",
                 "showValues": false,
-                "spanNulls": true,
+                "spanNulls": false,
                 "stacking": {
                   "group": "A",
                   "mode": "none"
@@ -1618,19 +2117,61 @@ data:
               },
               "mappings": [],
               "unit": "amp",
-              "decimals": 2
+              "decimals": 2,
+              "min": 0
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV1"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52B6F6"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV2"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B19AFA"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "legend": {
-              "calcs": [
-                "lastNotNull",
-                "max"
-              ],
+              "showLegend": true,
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "calcs": [
+                "min",
+                "max"
+              ]
             },
             "tooltip": {
               "mode": "multi",
@@ -1640,12 +2181,12 @@ data:
         },
         {
           "id": 23,
-          "title": "🛰️ Saúde da Coleta",
+          "title": "Diagnóstico da coleta",
           "type": "row",
           "collapsed": false,
           "gridPos": {
             "x": 0,
-            "y": 51,
+            "y": 70,
             "w": 24,
             "h": 1
           },
@@ -1653,7 +2194,7 @@ data:
         },
         {
           "id": 24,
-          "title": "Coleta ativa",
+          "title": "Coletor",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -1661,7 +2202,7 @@ data:
           },
           "gridPos": {
             "x": 0,
-            "y": 52,
+            "y": 71,
             "w": 8,
             "h": 4
           },
@@ -1673,7 +2214,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "up{job=\"deye-exporter\"}",
-              "range": true
+              "range": false,
+              "instant": true
             }
           ],
           "fieldConfig": {
@@ -1684,12 +2226,12 @@ data:
                     "0": {
                       "color": "red",
                       "index": 1,
-                      "text": "⚠ FALHA"
+                      "text": "Indisponível"
                     },
                     "1": {
-                      "color": "green",
+                      "color": "#39C7A6",
                       "index": 0,
-                      "text": "✔ COLETANDO"
+                      "text": "Disponível"
                     }
                   },
                   "type": "value"
@@ -1702,25 +2244,17 @@ data:
                     }
                   },
                   "type": "special"
-                },
-                {
-                  "options": {
-                    "match": "null",
-                    "result": {
-                      "text": "—"
-                    }
-                  },
-                  "type": "special"
                 }
               ],
-              "overrides": []
+              "overrides": [],
+              "noValue": "—"
             },
             "overrides": []
           },
           "options": {
-            "colorMode": "background",
+            "colorMode": "value",
             "graphMode": "none",
-            "justifyMode": "auto",
+            "justifyMode": "center",
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
@@ -1738,7 +2272,7 @@ data:
         },
         {
           "id": 25,
-          "title": "Erros de comunicação — 1h",
+          "title": "Erros de comunicação · 1 h",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -1746,7 +2280,7 @@ data:
           },
           "gridPos": {
             "x": 8,
-            "y": 52,
+            "y": 71,
             "w": 8,
             "h": 4
           },
@@ -1803,7 +2337,7 @@ data:
           "options": {
             "colorMode": "value",
             "graphMode": "area",
-            "justifyMode": "auto",
+            "justifyMode": "center",
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
@@ -1814,14 +2348,14 @@ data:
               "values": false
             },
             "showPercentChange": false,
-            "textMode": "auto",
+            "textMode": "value",
             "wideLayout": true
           },
           "description": "Falhas de polling Modbus na última hora."
         },
         {
           "id": 26,
-          "title": "Disponibilidade da coleta — 24h",
+          "title": "Disponibilidade do coletor · 24 h",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -1829,7 +2363,7 @@ data:
           },
           "gridPos": {
             "x": 16,
-            "y": 52,
+            "y": 71,
             "w": 8,
             "h": 4
           },
@@ -1886,7 +2420,7 @@ data:
           "options": {
             "colorMode": "value",
             "graphMode": "area",
-            "justifyMode": "auto",
+            "justifyMode": "center",
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
@@ -1897,14 +2431,14 @@ data:
               "values": false
             },
             "showPercentChange": false,
-            "textMode": "auto",
+            "textMode": "value",
             "wideLayout": true
           },
           "description": "Percentual do tempo com o target do exporter respondendo ao Prometheus."
         },
         {
           "id": 27,
-          "title": "Disponibilidade do inversor",
+          "title": "Comunicação com o inversor",
           "type": "timeseries",
           "datasource": {
             "type": "prometheus",
@@ -1912,7 +2446,7 @@ data:
           },
           "gridPos": {
             "x": 0,
-            "y": 56,
+            "y": 75,
             "w": 12,
             "h": 8
           },
@@ -1942,7 +2476,7 @@ data:
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 25,
+                "fillOpacity": 5,
                 "gradientMode": "opacity",
                 "hideFrom": {
                   "legend": false,
@@ -1950,7 +2484,7 @@ data:
                   "viz": false
                 },
                 "insertNulls": false,
-                "lineInterpolation": "smooth",
+                "lineInterpolation": "stepAfter",
                 "lineWidth": 2,
                 "pointSize": 5,
                 "scaleDistribution": {
@@ -1958,7 +2492,7 @@ data:
                 },
                 "showPoints": "never",
                 "showValues": false,
-                "spanNulls": true,
+                "spanNulls": false,
                 "stacking": {
                   "group": "A",
                   "mode": "none"
@@ -1993,7 +2527,7 @@ data:
         },
         {
           "id": 28,
-          "title": "Falhas de comunicação — eventos/5min",
+          "title": "Falhas a cada 5 min",
           "type": "timeseries",
           "datasource": {
             "type": "prometheus",
@@ -2001,7 +2535,7 @@ data:
           },
           "gridPos": {
             "x": 12,
-            "y": 56,
+            "y": 75,
             "w": 12,
             "h": 8
           },
@@ -2031,7 +2565,7 @@ data:
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "bars",
-                "fillOpacity": 60,
+                "fillOpacity": 5,
                 "gradientMode": "opacity",
                 "hideFrom": {
                   "legend": false,
@@ -2039,7 +2573,7 @@ data:
                   "viz": false
                 },
                 "insertNulls": false,
-                "lineInterpolation": "smooth",
+                "lineInterpolation": "linear",
                 "lineWidth": 2,
                 "pointSize": 5,
                 "scaleDistribution": {
@@ -2047,7 +2581,7 @@ data:
                 },
                 "showPoints": "never",
                 "showValues": false,
-                "spanNulls": true,
+                "spanNulls": false,
                 "stacking": {
                   "group": "A",
                   "mode": "none"
@@ -2097,12 +2631,12 @@ data:
         },
         {
           "id": 29,
-          "title": "🗃️ Histórico de geração — PostgreSQL",
+          "title": "Histórico de geração",
           "type": "row",
           "collapsed": true,
           "gridPos": {
             "x": 0,
-            "y": 64,
+            "y": 83,
             "w": 24,
             "h": 1
           },
@@ -2117,7 +2651,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 65,
+                "y": 84,
                 "w": 6,
                 "h": 4
               },
@@ -2185,7 +2719,7 @@ data:
               },
               "gridPos": {
                 "x": 6,
-                "y": 65,
+                "y": 84,
                 "w": 6,
                 "h": 4
               },
@@ -2252,7 +2786,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 65,
+                "y": 84,
                 "w": 6,
                 "h": 4
               },
@@ -2320,7 +2854,7 @@ data:
               },
               "gridPos": {
                 "x": 18,
-                "y": 65,
+                "y": 84,
                 "w": 6,
                 "h": 4
               },
@@ -2404,7 +2938,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 69,
+                "y": 88,
                 "w": 24,
                 "h": 9
               },
@@ -2509,7 +3043,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 78,
+                "y": 97,
                 "w": 12,
                 "h": 8
               },
@@ -2614,7 +3148,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 78,
+                "y": 97,
                 "w": 12,
                 "h": 8
               },
@@ -2712,71 +3246,13 @@ data:
           ]
         },
         {
-          "id": 37,
-          "title": "Comparativo mensal 2025 × 2026",
-          "type": "barchart",
-          "datasource": {
-            "type": "postgres",
-            "uid": "cg1y9v0o3durkf"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 86,
-            "w": 24,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "postgres",
-                "uid": "cg1y9v0o3durkf"
-              },
-              "rawSql": "SELECT EXTRACT(MONTH FROM production_date)::int AS \"Mês\", ROUND(SUM(production_kwh) FILTER (WHERE EXTRACT(YEAR FROM production_date)=2025),1) AS \"2025\", ROUND(SUM(production_kwh) FILTER (WHERE EXTRACT(YEAR FROM production_date)=2026),1) AS \"2026\" FROM public.solar_daily_production WHERE device_sn='2405054309' AND EXTRACT(YEAR FROM production_date) IN (2025,2026) GROUP BY 1 ORDER BY 1;",
-              "format": "table",
-              "editorMode": "code"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "mappings": [],
-              "unit": "kwatth",
-              "decimals": 1
-            },
-            "overrides": []
-          },
-          "description": "2025 começa em 18/jan e tem lacunas em julho; 2026 termina em 21/out e tem lacunas em janeiro. Compare apenas períodos equivalentes.",
-          "options": {
-            "orientation": "auto",
-            "xField": "Mês",
-            "showValue": "auto",
-            "stacking": "none",
-            "groupWidth": 0.7,
-            "barWidth": 0.9,
-            "barRadius": 0.15,
-            "fullHighlight": false,
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          }
-        },
-        {
           "id": 38,
-          "title": "🧾 Qualidade e Cobertura do Histórico",
+          "title": "Cobertura do histórico",
           "type": "row",
           "collapsed": true,
           "gridPos": {
             "x": 0,
-            "y": 94,
+            "y": 84,
             "w": 24,
             "h": 1
           },
@@ -2791,7 +3267,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 95,
+                "y": 85,
                 "w": 6,
                 "h": 4
               },
@@ -2858,7 +3334,7 @@ data:
               },
               "gridPos": {
                 "x": 6,
-                "y": 95,
+                "y": 85,
                 "w": 6,
                 "h": 4
               },
@@ -2925,7 +3401,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 95,
+                "y": 85,
                 "w": 6,
                 "h": 4
               },
@@ -2993,7 +3469,7 @@ data:
               },
               "gridPos": {
                 "x": 18,
-                "y": 95,
+                "y": 85,
                 "w": 6,
                 "h": 4
               },
@@ -3077,7 +3553,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 99,
+                "y": 89,
                 "w": 12,
                 "h": 10
               },
@@ -3134,7 +3610,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 99,
+                "y": 89,
                 "w": 12,
                 "h": 10
               },

@@ -20,7 +20,7 @@ data:
         "energia"
       ],
       "schemaVersion": 42,
-      "version": 7,
+      "version": 9,
       "refresh": "1m",
       "time": {
         "from": "now-7d/d",
@@ -61,28 +61,47 @@ data:
       "panels": [
         {
           "id": 22,
-          "type": "text",
-          "transparent": true,
           "title": "",
+          "type": "marcusolsson-dynamictext-panel",
+          "transparent": true,
           "gridPos": {
             "x": 0,
             "y": 0,
             "w": 24,
-            "h": 5
+            "h": 3
           },
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": []
+          },
+          "targets": [],
           "options": {
-            "mode": "html",
-            "content": "<div style=\"display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;min-height:92px;border-radius:10px;background:linear-gradient(105deg,#0d263e,#103b48);color:#eafaff;\">\n  <div><strong style=\"font-size:23px;\">Climatização LG ThinQ</strong><br><span style=\"color:#b8e5ed;\">Estado dos aparelhos, temperaturas e consumo<br>Foto de referência do Office · 9.000 BTU/h</span></div>\n  <img src=\"https://www.lg.com/content/dam/channel/wcms/br/images/ar-condicionado-residencial/s3-w09aa31c_eb2gamz_essp_br_c/gallery/dz14.jpg?w=400\" alt=\"Foto de referência do ar-condicionado LG Dual Inverter do Office, 9.000 BTU/h\" width=\"240\" height=\"82\" style=\"width:32%;max-width:240px;object-fit:cover;object-position:center;border-radius:8px;\">\n</div>"
+            "afterRender": "",
+            "content": "<div class=\"clima-strip\"><strong>LG ThinQ</strong><span>Climatização</span><small>Consumo disponível até o último dia completo.</small></div>",
+            "defaultContent": "<div class=\"clima-strip\"><strong>LG ThinQ</strong><span>Climatização</span><small>Consumo disponível até o último dia completo.</small></div>",
+            "editor": {
+              "format": "auto",
+              "height": 180,
+              "language": "html"
+            },
+            "editors": [
+              "content",
+              "styles"
+            ],
+            "helpers": "",
+            "renderMode": "allData",
+            "styles": ".clima-strip{display:flex;align-items:center;gap:18px;box-sizing:border-box;height:60px;padding:0 20px;background:linear-gradient(105deg,#10394C,#111c2c 75%);border-left:4px solid #52B6F6;border-radius:6px;color:#edf4ff;font:500 14px system-ui,sans-serif}\n.clima-strip strong{font-size:19px;letter-spacing:.01em;white-space:nowrap}\n.clima-strip span{color:#52B6F6;font-size:13px}\n.clima-strip small{margin-left:auto;font-size:13px;color:#c4cfde}\n@media(max-width:900px){.clima-strip small{display:none}}\n@media(max-width:560px){.clima-strip span{display:none}}",
+            "wrap": false
           }
         },
         {
           "id": 23,
-          "title": "Visão dos aparelhos",
+          "title": "Todos os ambientes",
           "type": "row",
           "collapsed": false,
           "gridPos": {
             "x": 0,
-            "y": 5,
+            "y": 3,
             "w": 24,
             "h": 1
           },
@@ -94,9 +113,9 @@ data:
           "type": "stat",
           "gridPos": {
             "x": 0,
-            "y": 6,
+            "y": 4,
             "w": 6,
-            "h": 4
+            "h": 3
           },
           "datasource": {
             "type": "prometheus",
@@ -124,12 +143,12 @@ data:
                   "options": {
                     "0": {
                       "text": "Desligado",
-                      "color": "gray",
+                      "color": "#94A3B8",
                       "index": 0
                     },
                     "1": {
                       "text": "Ligado",
-                      "color": "green",
+                      "color": "#39C7A6",
                       "index": 1
                     }
                   }
@@ -151,8 +170,12 @@ data:
               "values": false
             },
             "graphMode": "none",
-            "colorMode": "background_solid",
-            "textMode": "auto"
+            "colorMode": "background",
+            "textMode": "value",
+            "justifyMode": "center",
+            "text": {
+              "valueSize": 22
+            }
           }
         },
         {
@@ -161,9 +184,9 @@ data:
           "type": "stat",
           "gridPos": {
             "x": 6,
-            "y": 6,
+            "y": 4,
             "w": 6,
-            "h": 4
+            "h": 3
           },
           "datasource": {
             "type": "prometheus",
@@ -191,12 +214,12 @@ data:
                   "options": {
                     "0": {
                       "text": "Desligado",
-                      "color": "gray",
+                      "color": "#94A3B8",
                       "index": 0
                     },
                     "1": {
                       "text": "Ligado",
-                      "color": "green",
+                      "color": "#39C7A6",
                       "index": 1
                     }
                   }
@@ -218,8 +241,12 @@ data:
               "values": false
             },
             "graphMode": "none",
-            "colorMode": "background_solid",
-            "textMode": "auto"
+            "colorMode": "background",
+            "textMode": "value",
+            "justifyMode": "center",
+            "text": {
+              "valueSize": 22
+            }
           },
           "description": "Capacidade nominal de 12.000 BTU/h com refrigeração e aquecimento."
         },
@@ -229,9 +256,9 @@ data:
           "type": "stat",
           "gridPos": {
             "x": 12,
-            "y": 6,
+            "y": 4,
             "w": 6,
-            "h": 4
+            "h": 3
           },
           "datasource": {
             "type": "prometheus",
@@ -259,12 +286,12 @@ data:
                   "options": {
                     "0": {
                       "text": "Desligado",
-                      "color": "gray",
+                      "color": "#94A3B8",
                       "index": 0
                     },
                     "1": {
                       "text": "Ligado",
-                      "color": "green",
+                      "color": "#39C7A6",
                       "index": 1
                     }
                   }
@@ -286,8 +313,12 @@ data:
               "values": false
             },
             "graphMode": "none",
-            "colorMode": "background_solid",
-            "textMode": "auto"
+            "colorMode": "background",
+            "textMode": "value",
+            "justifyMode": "center",
+            "text": {
+              "valueSize": 22
+            }
           },
           "description": "Capacidade nominal de 12.000 BTU/h com refrigeração e aquecimento."
         },
@@ -297,9 +328,9 @@ data:
           "type": "stat",
           "gridPos": {
             "x": 18,
-            "y": 6,
+            "y": 4,
             "w": 6,
-            "h": 4
+            "h": 3
           },
           "datasource": {
             "type": "prometheus",
@@ -327,12 +358,12 @@ data:
                   "options": {
                     "0": {
                       "text": "Desligado",
-                      "color": "gray",
+                      "color": "#94A3B8",
                       "index": 0
                     },
                     "1": {
                       "text": "Ligado",
-                      "color": "green",
+                      "color": "#39C7A6",
                       "index": 1
                     }
                   }
@@ -354,19 +385,23 @@ data:
               "values": false
             },
             "graphMode": "none",
-            "colorMode": "background_solid",
-            "textMode": "auto"
+            "colorMode": "background",
+            "textMode": "value",
+            "justifyMode": "center",
+            "text": {
+              "valueSize": 22
+            }
           },
           "description": "Capacidade nominal de 12.000 BTU/h com refrigeração e aquecimento."
         },
         {
           "id": 1,
           "type": "row",
-          "title": "Climatização — Agora",
+          "title": "$device · agora",
           "collapsed": false,
           "gridPos": {
             "x": 0,
-            "y": 10,
+            "y": 7,
             "w": 24,
             "h": 1
           },
@@ -374,11 +409,11 @@ data:
         },
         {
           "id": 2,
-          "title": "Estado do aparelho",
+          "title": "Estado",
           "type": "stat",
           "gridPos": {
             "x": 0,
-            "y": 11,
+            "y": 8,
             "w": 6,
             "h": 4
           },
@@ -408,12 +443,12 @@ data:
                   "options": {
                     "0": {
                       "text": "Desligado",
-                      "color": "gray",
+                      "color": "#94A3B8",
                       "index": 0
                     },
                     "1": {
                       "text": "Ligado",
-                      "color": "green",
+                      "color": "#39C7A6",
                       "index": 1
                     }
                   }
@@ -436,16 +471,17 @@ data:
             },
             "graphMode": "none",
             "colorMode": "value",
-            "textMode": "auto"
+            "textMode": "value",
+            "justifyMode": "center"
           }
         },
         {
           "id": 3,
-          "title": "Temperatura ambiente",
+          "title": "Ambiente",
           "type": "stat",
           "gridPos": {
             "x": 6,
-            "y": 11,
+            "y": 8,
             "w": 6,
             "h": 4
           },
@@ -472,7 +508,7 @@ data:
               "unit": "celsius",
               "color": {
                 "mode": "fixed",
-                "fixedColor": "blue"
+                "fixedColor": "#52B6F6"
               }
             },
             "overrides": []
@@ -487,16 +523,17 @@ data:
             },
             "graphMode": "none",
             "colorMode": "value",
-            "textMode": "auto"
+            "textMode": "value",
+            "justifyMode": "center"
           }
         },
         {
           "id": 4,
-          "title": "Temperatura programada",
+          "title": "Programada",
           "type": "stat",
           "gridPos": {
             "x": 12,
-            "y": 11,
+            "y": 8,
             "w": 6,
             "h": 4
           },
@@ -523,7 +560,7 @@ data:
               "unit": "celsius",
               "color": {
                 "mode": "fixed",
-                "fixedColor": "purple"
+                "fixedColor": "#B19AFA"
               }
             },
             "overrides": []
@@ -538,16 +575,17 @@ data:
             },
             "graphMode": "none",
             "colorMode": "value",
-            "textMode": "auto"
+            "textMode": "value",
+            "justifyMode": "center"
           }
         },
         {
           "id": 5,
-          "title": "Última coleta há",
+          "title": "Última leitura há",
           "type": "stat",
           "gridPos": {
             "x": 18,
-            "y": 11,
+            "y": 8,
             "w": 6,
             "h": 4
           },
@@ -606,17 +644,18 @@ data:
             },
             "graphMode": "none",
             "colorMode": "value",
-            "textMode": "auto"
+            "textMode": "value",
+            "justifyMode": "center"
           }
         },
         {
           "id": 7,
           "type": "row",
-          "title": "Temperatura e funcionamento",
+          "title": "$device · temperatura e uso",
           "collapsed": false,
           "gridPos": {
             "x": 0,
-            "y": 15,
+            "y": 12,
             "w": 24,
             "h": 1
           },
@@ -624,11 +663,11 @@ data:
         },
         {
           "id": 8,
-          "title": "Temperatura ambiente × programada",
+          "title": "Ambiente e ajuste · faixa de ±1 °C durante o uso",
           "type": "timeseries",
           "gridPos": {
             "x": 0,
-            "y": 16,
+            "y": 13,
             "w": 24,
             "h": 8
           },
@@ -660,6 +699,30 @@ data:
               "editorMode": "code",
               "legendFormat": "Programada",
               "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "((lg_thinq_target_temperature_celsius{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 300)) - 1) and on(device) (lg_thinq_power_on{device=\"$device\"} == 1 and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 300))",
+              "instant": false,
+              "range": true,
+              "editorMode": "code",
+              "legendFormat": "Limite inferior",
+              "refId": "C"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "((lg_thinq_target_temperature_celsius{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 300)) + 1) and on(device) (lg_thinq_power_on{device=\"$device\"} == 1 and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 300))",
+              "instant": false,
+              "range": true,
+              "editorMode": "code",
+              "legendFormat": "Limite superior",
+              "refId": "D"
             }
           ],
           "fieldConfig": {
@@ -671,7 +734,8 @@ data:
                 "lineWidth": 2,
                 "showPoints": "never",
                 "spanNulls": false
-              }
+              },
+              "decimals": 1
             },
             "overrides": [
               {
@@ -684,8 +748,12 @@ data:
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "blue"
+                      "fixedColor": "#52B6F6"
                     }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 3
                   }
                 ]
               },
@@ -699,8 +767,96 @@ data:
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "purple"
+                      "fixedColor": "#B19AFA"
                     }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        6,
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.lineInterpolation",
+                    "value": "stepAfter"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B19AFA"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineInterpolation",
+                    "value": "stepAfter"
+                  },
+                  {
+                    "id": "custom.hideFrom",
+                    "value": {
+                      "tooltip": true,
+                      "legend": true,
+                      "viz": false
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "D"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B19AFA"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineInterpolation",
+                    "value": "stepAfter"
+                  },
+                  {
+                    "id": "custom.hideFrom",
+                    "value": {
+                      "tooltip": true,
+                      "legend": true,
+                      "viz": false
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 23
+                  },
+                  {
+                    "id": "custom.fillBelowTo",
+                    "value": "Limite inferior"
                   }
                 ]
               }
@@ -709,24 +865,30 @@ data:
           "options": {
             "legend": {
               "showLegend": true,
-              "displayMode": "list",
-              "placement": "bottom"
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "min",
+                "max",
+                "lastNotNull"
+              ]
             },
             "tooltip": {
               "mode": "multi",
               "sort": "none"
             }
-          }
+          },
+          "description": "A faixa sombreada é uma referência visual de 1 °C acima e abaixo da temperatura programada, apenas com o aparelho ligado. A linha tracejada é o ajuste do controle."
         },
         {
           "id": 9,
-          "title": "Ligado / desligado",
+          "title": "Horários de funcionamento · todos os ambientes",
           "type": "state-timeline",
           "gridPos": {
             "x": 0,
-            "y": 24,
+            "y": 21,
             "w": 24,
-            "h": 4
+            "h": 7
           },
           "datasource": {
             "type": "prometheus",
@@ -738,12 +900,48 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "lg_thinq_power_on{device=\"$device\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"$device\"} < 300)",
+              "expr": "lg_thinq_power_on{device=\"AR - Office\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Office\"} < 300)",
               "instant": false,
               "range": true,
               "editorMode": "code",
-              "legendFormat": "Aparelho",
+              "legendFormat": "Office",
               "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "lg_thinq_power_on{device=\"AR - Sala\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Sala\"} < 300)",
+              "instant": false,
+              "range": true,
+              "editorMode": "code",
+              "legendFormat": "Sala",
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "lg_thinq_power_on{device=\"AR - Quarto do bebê\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Quarto do bebê\"} < 300)",
+              "instant": false,
+              "range": true,
+              "editorMode": "code",
+              "legendFormat": "Quarto do bebê",
+              "refId": "C"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "lg_thinq_power_on{device=\"AR - Suíte\"} and on(device) (time() - lg_thinq_state_last_success_timestamp_seconds{device=\"AR - Suíte\"} < 300)",
+              "instant": false,
+              "range": true,
+              "editorMode": "code",
+              "legendFormat": "Suíte",
+              "refId": "D"
             }
           ],
           "fieldConfig": {
@@ -755,12 +953,12 @@ data:
                   "options": {
                     "0": {
                       "text": "Desligado",
-                      "color": "gray",
+                      "color": "#94A3B8",
                       "index": 0
                     },
                     "1": {
                       "text": "Ligado",
-                      "color": "green",
+                      "color": "#39C7A6",
                       "index": 1
                     }
                   }
@@ -769,23 +967,35 @@ data:
               "color": {
                 "mode": "fixed",
                 "fixedColor": "gray"
+              },
+              "custom": {
+                "fillOpacity": 90,
+                "lineWidth": 0,
+                "spanNulls": false
               }
             },
             "overrides": []
           },
           "options": {
             "mergeValues": true,
-            "showValue": "auto",
+            "showValue": "never",
             "legend": {
-              "showLegend": false
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list"
+            },
+            "rowHeight": 0.76,
+            "alignValue": "center",
+            "tooltip": {
+              "mode": "single"
             }
           },
-          "description": "Estado de alimentação. A faixa mostra lacunas quando a coleta perde atualidade."
+          "description": "Verde indica ligado, cinza indica desligado. Lacunas indicam falta de leitura recente. Cada linha representa um aparelho."
         },
         {
           "id": 10,
           "type": "row",
-          "title": "Consumo de energia",
+          "title": "$device · consumo de energia",
           "collapsed": false,
           "gridPos": {
             "x": 0,
@@ -797,7 +1007,7 @@ data:
         },
         {
           "id": 11,
-          "title": "Total dos dias com leitura",
+          "title": "Consumo total",
           "type": "stat",
           "gridPos": {
             "x": 0,
@@ -826,7 +1036,11 @@ data:
             "defaults": {
               "noValue": "Sem dados",
               "unit": "kwatth",
-              "decimals": 2
+              "decimals": 2,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              }
             },
             "overrides": []
           },
@@ -839,13 +1053,14 @@ data:
               "values": false
             },
             "graphMode": "none",
-            "colorMode": "none",
-            "textMode": "auto"
+            "colorMode": "value",
+            "textMode": "value",
+            "justifyMode": "center"
           }
         },
         {
           "id": 12,
-          "title": "Média por dia com leitura",
+          "title": "Média diária",
           "type": "stat",
           "gridPos": {
             "x": 6,
@@ -874,7 +1089,11 @@ data:
             "defaults": {
               "noValue": "Sem dados",
               "unit": "kwatth",
-              "decimals": 2
+              "decimals": 2,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
+              }
             },
             "overrides": []
           },
@@ -887,8 +1106,9 @@ data:
               "values": false
             },
             "graphMode": "none",
-            "colorMode": "none",
-            "textMode": "auto"
+            "colorMode": "value",
+            "textMode": "value",
+            "justifyMode": "center"
           }
         },
         {
@@ -933,13 +1153,14 @@ data:
               "values": false
             },
             "graphMode": "none",
-            "colorMode": "none",
-            "textMode": "auto"
+            "colorMode": "value",
+            "textMode": "value",
+            "justifyMode": "center"
           }
         },
         {
           "id": 14,
-          "title": "Última data disponível",
+          "title": "Última leitura de consumo",
           "type": "stat",
           "gridPos": {
             "x": 18,
@@ -980,19 +1201,20 @@ data:
               "values": false
             },
             "graphMode": "none",
-            "colorMode": "none",
-            "textMode": "auto"
+            "colorMode": "value",
+            "textMode": "value",
+            "justifyMode": "center"
           }
         },
         {
           "id": 15,
-          "title": "Consumo diário por data da LG",
+          "title": "Consumo diário · comparação semanal",
           "type": "timeseries",
           "gridPos": {
             "x": 0,
             "y": 33,
-            "w": 24,
-            "h": 8
+            "w": 15,
+            "h": 9
           },
           "datasource": {
             "type": "postgres",
@@ -1004,7 +1226,7 @@ data:
                 "type": "postgres",
                 "uid": "${lg_postgres}"
               },
-              "rawSql": "WITH readings AS (SELECT day, energy_wh FROM public.lg_thinq_daily_energy WHERE device = ${device:sqlstring} AND day BETWEEN ($__timeFrom()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date AND ($__timeTo()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date),\n    bounds AS (\n        SELECT ($__timeFrom()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date AS first_day,\n               LEAST(($__timeTo()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date,\n                     (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1) AS last_day\n    ), days AS (\n        SELECT first_day + n AS day FROM bounds\n        CROSS JOIN LATERAL generate_series(0, last_day - first_day) AS offsets(n)\n    )\n    SELECT days.day::timestamp AT TIME ZONE 'America/Sao_Paulo' AS \"time\", energy_wh / 1000.0 AS \"Consumo\"\n    FROM days LEFT JOIN readings USING (day) ORDER BY days.day",
+              "rawSql": "WITH readings AS (SELECT day, energy_wh FROM public.lg_thinq_daily_energy WHERE device = ${device:sqlstring} AND day BETWEEN ($__timeFrom()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date - 7 AND ($__timeTo()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date),\n    bounds AS (\n        SELECT ($__timeFrom()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date AS first_day,\n               LEAST(($__timeTo()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date,\n                     (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1) AS last_day\n    ), days AS (\n        SELECT first_day + n AS day FROM bounds\n        CROSS JOIN LATERAL generate_series(0, last_day - first_day) AS offsets(n)\n    )\n    SELECT days.day::timestamp AT TIME ZONE 'America/Sao_Paulo' AS \"time\",\n           a.energy_wh / 1000.0 AS \"Consumo\", b.energy_wh / 1000.0 AS \"7 dias antes\"\n    FROM days LEFT JOIN readings a ON a.day = days.day\n    LEFT JOIN readings b ON b.day = days.day - 7 ORDER BY days.day",
               "rawQuery": true,
               "format": "time_series",
               "editorMode": "code",
@@ -1020,36 +1242,88 @@ data:
                 "lineWidth": 0,
                 "fillOpacity": 85,
                 "showPoints": "never",
-                "spanNulls": false
+                "spanNulls": false,
+                "barWidthFactor": 0.6,
+                "gradientMode": "opacity"
               },
               "color": {
                 "mode": "fixed",
-                "fixedColor": "light-blue"
+                "fixedColor": "#39C7A6"
               },
               "min": 0,
               "decimals": 2
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "7 dias antes"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#E5A649"
+                    }
+                  },
+                  {
+                    "id": "custom.drawStyle",
+                    "value": "line"
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.showPoints",
+                    "value": "auto"
+                  },
+                  {
+                    "id": "custom.pointSize",
+                    "value": 6
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "legend": {
-              "showLegend": false
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
             },
             "tooltip": {
-              "mode": "single"
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "description": "Cada barra usa a data original da leitura. Dias ausentes aparecem como lacunas."
+          "description": "As barras mostram o consumo do aparelho selecionado. Os pontos comparam cada data com sete dias antes, inclusive fora do intervalo visível. Lacunas permanecem sem valor."
         },
         {
           "id": 16,
-          "title": "Consumo mensal no período selecionado",
+          "title": "Resumo mensal",
           "type": "table",
           "gridPos": {
-            "x": 0,
-            "y": 41,
-            "w": 24,
-            "h": 6
+            "x": 15,
+            "y": 33,
+            "w": 9,
+            "h": 9
           },
           "datasource": {
             "type": "postgres",
@@ -1086,6 +1360,25 @@ data:
                   {
                     "id": "decimals",
                     "value": 2
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "gauge",
+                      "mode": "gradient",
+                      "valueDisplayMode": "text"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#39C7A6"
+                    }
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
                   }
                 ]
               }
@@ -1095,13 +1388,139 @@ data:
           "description": "Para meses inteiros, usa a soma diária quando a cobertura é completa e o total do app quando a cobertura é incompleta. Meses parciais mostram apenas os dias com leitura."
         },
         {
+          "id": 28,
+          "title": "Consumo por ambiente · dias completos",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 42,
+            "w": 24,
+            "h": 9
+          },
+          "datasource": {
+            "type": "postgres",
+            "uid": "${lg_postgres}"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "${lg_postgres}"
+              },
+              "rawSql": "WITH dias AS (\n SELECT d::date AS dia FROM generate_series(\n  ($__timeFrom()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date::timestamp,\n  LEAST(($__timeTo()::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date,\n        (now() AT TIME ZONE 'America/Sao_Paulo')::date-1)::timestamp, interval '1 day') AS d\n)\nSELECT dia::timestamp AT TIME ZONE 'America/Sao_Paulo' AS \"time\",\n max(energy_wh) FILTER (WHERE device='AR - Office')/1000.0 AS \"Office\",\n max(energy_wh) FILTER (WHERE device='AR - Sala')/1000.0 AS \"Sala\",\n max(energy_wh) FILTER (WHERE device='AR - Quarto do bebê')/1000.0 AS \"Quarto do bebê\",\n max(energy_wh) FILTER (WHERE device='AR - Suíte')/1000.0 AS \"Suíte\"\nFROM dias LEFT JOIN public.lg_thinq_daily_energy ON day=dia GROUP BY dia ORDER BY dia",
+              "rawQuery": true,
+              "format": "time_series",
+              "editorMode": "code",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Sem dados",
+              "unit": "kwatth",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "showPoints": "auto",
+                "pointSize": 6,
+                "fillOpacity": 6,
+                "spanNulls": false
+              },
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              },
+              "min": 0,
+              "decimals": 2
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Office"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52B6F6"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Sala"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#F5B84B"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Quarto do bebê"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#39C7A6"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Suíte"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B19AFA"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "sum",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "As linhas mostram cada ambiente no mesmo intervalo, independentemente do seletor. Um ponto isolado indica um dia com leitura entre lacunas."
+        },
+        {
           "id": 17,
           "type": "row",
-          "title": "Diagnóstico do aparelho",
+          "title": "$device · diagnóstico",
           "collapsed": true,
           "gridPos": {
             "x": 0,
-            "y": 47,
+            "y": 51,
             "w": 24,
             "h": 1
           },
@@ -1112,7 +1531,7 @@ data:
               "type": "table",
               "gridPos": {
                 "x": 0,
-                "y": 48,
+                "y": 52,
                 "w": 24,
                 "h": 5
               },
@@ -1180,7 +1599,7 @@ data:
               "type": "stat",
               "gridPos": {
                 "x": 0,
-                "y": 53,
+                "y": 57,
                 "w": 6,
                 "h": 4
               },
@@ -1227,7 +1646,7 @@ data:
               "type": "stat",
               "gridPos": {
                 "x": 6,
-                "y": 53,
+                "y": 57,
                 "w": 6,
                 "h": 4
               },
@@ -1274,7 +1693,7 @@ data:
               "type": "stat",
               "gridPos": {
                 "x": 12,
-                "y": 53,
+                "y": 57,
                 "w": 6,
                 "h": 4
               },
@@ -1341,7 +1760,7 @@ data:
               "type": "stat",
               "gridPos": {
                 "x": 18,
-                "y": 53,
+                "y": 57,
                 "w": 6,
                 "h": 4
               },
