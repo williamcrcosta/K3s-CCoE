@@ -12,7 +12,7 @@ A variação semanal compara cada um dos sete dias encerrados com a mesma data s
 
 O mapa horário mostra as últimas 24 horas na primeira linha. Cada linha seguinte recua um dia. Use o intervalo relativo padrão, pois períodos absolutos podem substituir o intervalo do painel. Cada célula resume os 60 minutos anteriores ao horário indicado e exige ao menos 45 amostras válidas de um minuto. Espaços vazios representam falta de cobertura.
 
-O mapa mostra a potência média em watts com as duas entradas somadas. A divisão entre PV1 e PV2 usa apenas instantes com potência total positiva. Uma entrada sem produção pode estar sem uso. O cartão de comunicação diferencia ausência de sinal entre 20h e 5h (UTC−3) pelo horário, sem atribuir uma causa à interrupção.
+O cockpit usa somente a PV1, com oito módulos N-TYPE de 570 Wp e inversor DEYE de 5 kW. A PV2 não está conectada. O exporter continua expondo os registradores das duas entradas para diagnóstico. O cartão de comunicação diferencia ausência de sinal entre 20h e 5h (UTC−3) pelo horário, sem atribuir uma causa à interrupção.
 
 A curva diária usa a média dos 30 dias anteriores a cada data, exigindo ao menos sete dias medidos. A projeção usa a média dos dias encerrados com leitura no mês corrente multiplicada pelo número de dias do mês. Só aparece após sete dias medidos. Lacunas e mudanças de clima afetam essa estimativa.
 
@@ -102,3 +102,45 @@ ORDER BY production_date DESC LIMIT 30;
 ```
 
 Acompanhe com `kubectl -n monitoring get jobs` ou `kubectl -n monitoring get cronjob deye-history`. Para interromper novas execuções, restaure `suspend: true` no Git. Isso preserva os registros e não cancela Jobs em execução.
+
+## Gestão da usina de Hortolândia
+
+Aplique [deye-management.sql](../../infra/monitoring-dashboards/sql/deye-management.sql) com uma conta administrativa em `solar_monitoring`, após a preparação do papel de escrita. O script é repetível, pressupõe os papéis `solar_ingest`, `solar_grafana` e `deye_writer` e preserva registros existentes. Esta implantação usa uma única usina. O valor da instalação fica em `solar_plant.investment_brl`, visível a quem tem acesso ao painel financeiro. O cadastro de janeiro de 2025 representa o mês, sem presumir o dia.
+
+### Clima e metas
+
+O [coletor](../../apps/deye-exporter/weather.py) consulta o [Open-Meteo Histórico](https://open-meteo.com/en/docs/historical-weather-api) e a [API de previsão](https://open-meteo.com/en/docs) com o centro aproximado de Hortolândia. Dados modelados do Open-Meteo sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), agregados por dia de São Paulo. Inclinação estimada de 20° e azimute de 15° a leste do norte (−165° na convenção da API). Não são medições no telhado.
+
+O [CronJob](../../apps/deye-exporter/weather.yaml) roda às 06h35 e 18h35. Reprocessa os últimos 15 dias encerrados, substituindo estimativas provisórias dos últimos sete dias pelo arquivo histórico assim que passam para a janela anterior. Exige o dia completo e preserva dados de arquivo em reexecuções. O Job falha se algum dia ficar incompleto. Acompanhe os logs e repita a carga se a interrupção durar mais de uma semana. A carga histórica de 2020 até ontem é idempotente. Após sincronizar o aplicativo deye-exporter, execute no control plane quando necessário.
+
+```bash
+job="deye-weather-initial-$(date +%s)"
+kubectl -n monitoring create job "$job" --from=cronjob/deye-weather --dry-run=client -o json |
+  python3 -c 'import json,sys
+job=json.load(sys.stdin)
+job["spec"]["template"]["spec"]["containers"][0]["args"]=["--backfill"]
+json.dump(job,sys.stdout)' | kubectl -n monitoring create -f -
+kubectl -n monitoring wait --for=condition=complete "job/$job" --timeout=1200s
+kubectl -n monitoring logs "job/$job"
+```
+
+A meta anual de 5.760 kWh é distribuída proporcionalmente à irradiação no plano dos módulos, usando médias de totais mensais completos de 2020 a 2024. Se faltar algum mês, a visão de metas fica vazia. A referência diária pelo clima usa a irradiação do dia dividida pela média anual de irradiação e multiplicada pela meta anual. Mudanças de orientação exigem recalcular toda a série. Meses sem telemetria completa ficam parciais, sem imputação de energia.
+
+### Manutenção e investimento
+
+Expanda **Manutenção e limpeza** para consultar o histórico. Após um serviço, rode `psql -X -U solar_ingest -d solar_monitoring -f infra/monitoring-dashboards/sql/deye-log-service.sql` na VM com os arquivos disponíveis e autenticação configurada. O [formulário de terminal](../../infra/monitoring-dashboards/sql/deye-log-service.sql) pede data, tipo, custo e observações. Não inclua informações pessoais. Registros duplicados são recusados. Não foi cadastrada limpeza fictícia.
+
+O comparativo usa até 30 pares de dias equidistantes da última limpeza completa, excluindo o dia da intervenção. Com no mínimo sete pares, mostra a diferença média diária, a diferença acumulada valorizada pela tarifa e a variação percentual entre as razões de produção total por irradiação total de cada janela. O cálculo ajustado só aceita pares com irradiação positiva disponível nos dois dias. Não demonstra causalidade.
+
+Expanda **Investimento e retorno**. O prazo teórico usa investimento dividido pela meta anual vezes a tarifa, sem deduzir perdas financeiras, impostos adicionais ou gastos. O saldo real usa apenas economias mensais informadas, menos custos registrados. Para lançar a economia efetivamente apurada de um mês encerrado, antes das despesas de manutenção, use as instruções abaixo em uma sessão interativa do psql como solar_ingest. Não use o valor bruto da geração como economia. O primeiro dia identifica o mês. Não preencha meses desconhecidos com zero.
+
+```sql
+\prompt 'Primeiro dia do mês (AAAA-MM-01): ' mes
+\prompt 'Economia verificada em reais: ' valor
+INSERT INTO public.solar_savings(device_sn, month, savings_brl)
+SELECT device_sn, :'mes'::date, replace(:'valor',',','.')::numeric
+FROM public.solar_plant
+WHERE device_sn='2405054309' AND :'mes'::date >= installed_month
+  AND :'mes'::date < date_trunc('month',now() AT TIME ZONE 'America/Sao_Paulo')::date
+RETURNING month, savings_brl;
+```

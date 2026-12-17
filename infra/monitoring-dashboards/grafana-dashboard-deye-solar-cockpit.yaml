@@ -11,7 +11,7 @@ data:
       "id": null,
       "uid": "deye-solar-cockpit-noc",
       "title": "DEYE Solar · Cockpit NOC",
-      "description": "Cockpit NOC do inversor DEYE: telemetria ao vivo via deye-exporter/Prometheus (polling Modbus a cada 60s) + histórico de geração no PostgreSQL (janela fixa de 2 anos nos painéis históricos). Ausência de dados não significa geração zero. Consumo e rede não validados.",
+      "description": "Hortolândia · 8 módulos N-TYPE de 570 Wp em PV1, DEYE de 5 kW. Instalação em janeiro de 2025. Inclinação de 20° e azimute de 15° a leste do norte estimados. Clima modelado pelo Open-Meteo (CC BY 4.0).",
       "tags": [
         "deye",
         "solar",
@@ -23,7 +23,7 @@ data:
       ],
       "timezone": "America/Sao_Paulo",
       "schemaVersion": 42,
-      "version": 5,
+      "version": 6,
       "editable": true,
       "graphTooltip": 1,
       "liveNow": true,
@@ -72,6 +72,13 @@ data:
           "tooltip": "Versão analítica anterior",
           "type": "link",
           "url": "/d/deye-solar-homelab-v3"
+        },
+        {
+          "type": "link",
+          "title": "Clima · Open-Meteo",
+          "url": "https://open-meteo.com/",
+          "targetBlank": true,
+          "icon": "external link"
         }
       ],
       "templating": {
@@ -111,8 +118,8 @@ data:
           "targets": [],
           "options": {
             "afterRender": "",
-            "content": "<div class=\"solar-strip\"><strong>DEYE Solar</strong><span>Geração fotovoltaica</span><small>O inversor pode ficar sem leitura à noite.</small></div>",
-            "defaultContent": "<div class=\"solar-strip\"><strong>DEYE Solar</strong><span>Geração fotovoltaica</span><small>O inversor pode ficar sem leitura à noite.</small></div>",
+            "content": "<div class=\"solar-strip\"><strong>DEYE Solar</strong><span>Hortolândia · 4,56 kWp</span><small>8 × 570 Wp N-TYPE · PV1 · Inversor 5 kW · Jan 2025</small></div>",
+            "defaultContent": "<div class=\"solar-strip\"><strong>DEYE Solar</strong><span>Hortolândia · 4,56 kWp</span><small>8 × 570 Wp N-TYPE · PV1 · Inversor 5 kW · Jan 2025</small></div>",
             "editor": {
               "format": "auto",
               "height": 180,
@@ -162,7 +169,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "(sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) and on() (deye_inverter_up{job=\"deye-exporter\"} == 1)",
+              "expr": "(sum(deye_pv1_power_watts{job=\"deye-exporter\"})) and on() (deye_inverter_up{job=\"deye-exporter\"} == 1)",
               "range": false,
               "instant": true
             }
@@ -208,7 +215,7 @@ data:
             "textMode": "value",
             "wideLayout": true
           },
-          "description": "Soma das entradas PV1 + PV2 (potência DC calculada pelo exporter)."
+          "description": "Potência DC estimada a partir da tensão e da corrente da PV1."
         },
         {
           "id": 4,
@@ -307,7 +314,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "max_over_time((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"}))[24h:1m])",
+              "expr": "max_over_time((sum(deye_pv1_power_watts{job=\"deye-exporter\"}))[24h:1m])",
               "range": true
             }
           ],
@@ -351,7 +358,7 @@ data:
             "textMode": "value",
             "wideLayout": true
           },
-          "description": "Maior potência instantânea registrada nas últimas 24h."
+          "description": "Maior potência da PV1 nas últimas 24 horas."
         },
         {
           "id": 6,
@@ -604,7 +611,7 @@ data:
         },
         {
           "id": 16,
-          "title": "Potência · composição e comparação com 24 h antes",
+          "title": "Potência da PV1 · comparação com 24 h antes",
           "type": "timeseries",
           "datasource": {
             "type": "prometheus",
@@ -633,29 +640,9 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum(deye_pv2_power_watts{job=\"deye-exporter\"})",
+              "expr": "sum(deye_pv1_power_watts{job=\"deye-exporter\"} offset 1d)",
               "range": true,
-              "legendFormat": "PV2"
-            },
-            {
-              "refId": "C",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})",
-              "range": true,
-              "legendFormat": "Potência total"
-            },
-            {
-              "refId": "D",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(deye_pv1_power_watts{job=\"deye-exporter\"} offset 1d) + sum(deye_pv2_power_watts{job=\"deye-exporter\"} offset 1d)",
-              "range": true,
-              "legendFormat": "Total há 24 h"
+              "legendFormat": "Há 24 h"
             }
           ],
           "fieldConfig": {
@@ -713,27 +700,20 @@ data:
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#52B6F6"
+                      "fixedColor": "#F5B84B"
                     }
-                  },
-                  {
-                    "id": "custom.stacking",
-                    "value": {
-                      "mode": "normal",
-                      "group": "pv"
-                    }
-                  },
-                  {
-                    "id": "custom.fillOpacity",
-                    "value": 45
-                  },
-                  {
-                    "id": "custom.gradientMode",
-                    "value": "none"
                   },
                   {
                     "id": "custom.lineWidth",
-                    "value": 1
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 35
+                  },
+                  {
+                    "id": "custom.gradientMode",
+                    "value": "opacity"
                   }
                 ]
               },
@@ -747,64 +727,7 @@ data:
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#B19AFA"
-                    }
-                  },
-                  {
-                    "id": "custom.stacking",
-                    "value": {
-                      "mode": "normal",
-                      "group": "pv"
-                    }
-                  },
-                  {
-                    "id": "custom.fillOpacity",
-                    "value": 45
-                  },
-                  {
-                    "id": "custom.gradientMode",
-                    "value": "none"
-                  },
-                  {
-                    "id": "custom.lineWidth",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byFrameRefID",
-                  "options": "C"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#F5B84B"
-                    }
-                  },
-                  {
-                    "id": "custom.lineWidth",
-                    "value": 3
-                  },
-                  {
-                    "id": "custom.fillOpacity",
-                    "value": 0
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byFrameRefID",
-                  "options": "D"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#9BA9BD"
+                      "fixedColor": "#52B6F6"
                     }
                   },
                   {
@@ -841,7 +764,7 @@ data:
               "sort": "desc"
             }
           },
-          "description": "As áreas empilhadas representam as entradas PV1 e PV2. A linha dourada mostra a soma atual. O tracejado compara o mesmo horário do dia anterior."
+          "description": "Única entrada conectada. A curva tracejada mostra a potência no mesmo horário do dia anterior."
         },
         {
           "id": 45,
@@ -1395,156 +1318,29 @@ data:
           }
         },
         {
-          "id": 51,
-          "title": "Potência média por hora · 7 janelas de 24 h",
-          "type": "status-history",
+          "id": 86,
+          "type": "row",
+          "title": "Metas · 5.760 kWh por ano",
+          "collapsed": false,
           "gridPos": {
             "x": 0,
             "y": 29,
             "w": 24,
-            "h": 10
+            "h": 1
           },
-          "description": "Cada linha recua 24 h em relação à de cima. O horário indica o fim da hora observada. Células vazias indicam menos de 45 minutos válidos. Use o intervalo relativo padrão para mostrar 24 h por linha.",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m]) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m]) >= 45)",
-              "legendFormat": "Últimas 24 h",
-              "editorMode": "code",
-              "range": true,
-              "instant": false,
-              "interval": "1h"
-            },
-            {
-              "refId": "B",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 1d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 1d) >= 45)",
-              "legendFormat": "−1 d",
-              "editorMode": "code",
-              "range": true,
-              "instant": false,
-              "interval": "1h"
-            },
-            {
-              "refId": "C",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 2d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 2d) >= 45)",
-              "legendFormat": "−2 d",
-              "editorMode": "code",
-              "range": true,
-              "instant": false,
-              "interval": "1h"
-            },
-            {
-              "refId": "D",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 3d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 3d) >= 45)",
-              "legendFormat": "−3 d",
-              "editorMode": "code",
-              "range": true,
-              "instant": false,
-              "interval": "1h"
-            },
-            {
-              "refId": "E",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 4d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 4d) >= 45)",
-              "legendFormat": "−4 d",
-              "editorMode": "code",
-              "range": true,
-              "instant": false,
-              "interval": "1h"
-            },
-            {
-              "refId": "F",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 5d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 5d) >= 45)",
-              "legendFormat": "−5 d",
-              "editorMode": "code",
-              "range": true,
-              "instant": false,
-              "interval": "1h"
-            },
-            {
-              "refId": "G",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 6d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 6d) >= 45)",
-              "legendFormat": "−6 d",
-              "editorMode": "code",
-              "range": true,
-              "instant": false,
-              "interval": "1h"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "noValue": "—",
-              "min": 0,
-              "color": {
-                "mode": "continuous-YlRd"
-              },
-              "unit": "watt",
-              "decimals": 0,
-              "custom": {
-                "fillOpacity": 90,
-                "lineWidth": 0,
-                "spanNulls": false
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "showValue": "auto",
-            "rowHeight": 0.88,
-            "colWidth": 0.94,
-            "legend": {
-              "showLegend": false
-            },
-            "tooltip": {
-              "mode": "single"
-            }
-          },
-          "timeFrom": "24h",
-          "interval": "1h",
-          "maxDataPoints": 500
+          "panels": []
         },
         {
-          "id": 52,
-          "title": "Geração diária e média dos 30 dias anteriores",
-          "type": "timeseries",
+          "id": 56,
+          "title": "Geração no mês",
+          "type": "stat",
           "gridPos": {
             "x": 0,
-            "y": 39,
-            "w": 16,
-            "h": 10
+            "y": 30,
+            "w": 5,
+            "h": 4
           },
-          "description": "A média considera as datas com leitura nos 30 dias anteriores a cada dia, com pelo menos sete registros. Um intervalo sem medição fica em branco.",
+          "description": "Dias encerrados em São Paulo. Leituras ausentes não são estimadas. O percentual compara o acumulado com a meta do período inteiro.",
           "datasource": {
             "type": "postgres",
             "uid": "cg1y9v0o3durkf"
@@ -1556,98 +1352,7 @@ data:
                 "uid": "cg1y9v0o3durkf"
               },
               "refId": "A",
-              "rawSql": "WITH dias AS (\n SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date - n AS dia FROM generate_series(1,90) n\n), serie AS (\n SELECT dia, production_kwh AS energia\n FROM dias LEFT JOIN public.solar_daily_production ON production_date=dia AND device_sn='2405054309'\n), historico AS (\n SELECT dia, energia, CASE WHEN count(energia) OVER w >= 7 THEN avg(energia) OVER w END AS media\n FROM serie WINDOW w AS (ORDER BY dia ROWS BETWEEN 30 PRECEDING AND 1 PRECEDING)\n)\nSELECT (dia + time '12:00') AT TIME ZONE 'America/Sao_Paulo' AS \"time\",\n energia AS \"Produção\", media AS \"Média anterior\"\nFROM historico WHERE dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-60 ORDER BY dia",
-              "format": "time_series",
-              "rawQuery": true,
-              "editorMode": "code"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "noValue": "—",
-              "unit": "kwatth",
-              "min": 0,
-              "decimals": 1,
-              "color": {
-                "mode": "fixed",
-                "fixedColor": "#F5B84B"
-              },
-              "custom": {
-                "drawStyle": "bars",
-                "barWidthFactor": 0.75,
-                "lineWidth": 0,
-                "fillOpacity": 80,
-                "spanNulls": false,
-                "showPoints": "never"
-              }
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Média anterior"
-                },
-                "properties": [
-                  {
-                    "id": "custom.drawStyle",
-                    "value": "line"
-                  },
-                  {
-                    "id": "custom.lineWidth",
-                    "value": 3
-                  },
-                  {
-                    "id": "custom.fillOpacity",
-                    "value": 0
-                  },
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#52B6F6"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "legend": {
-              "showLegend": true,
-              "displayMode": "list",
-              "placement": "bottom",
-              "calcs": []
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "timeFrom": "60d/d"
-        },
-        {
-          "id": 53,
-          "title": "Maiores gerações diárias",
-          "type": "table",
-          "gridPos": {
-            "x": 16,
-            "y": 39,
-            "w": 8,
-            "h": 10
-          },
-          "description": "As sete maiores leituras diárias do histórico em kWh.",
-          "datasource": {
-            "type": "postgres",
-            "uid": "cg1y9v0o3durkf"
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "postgres",
-                "uid": "cg1y9v0o3durkf"
-              },
-              "refId": "A",
-              "rawSql": "SELECT to_char(production_date,'DD/MM/YYYY') AS \"Data\", production_kwh AS \"kWh\"\nFROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date < (now() AT TIME ZONE 'America/Sao_Paulo')::date\nORDER BY production_kwh DESC, production_date DESC LIMIT 7",
+              "rawSql": "WITH resumo AS (\n SELECT sum(production_kwh) AS ano, sum(production_kwh) FILTER(WHERE production_date>=date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS mes,\n count(*) AS dias FROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date>=date_trunc('year',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date AND production_date<(now() AT TIME ZONE 'America/Sao_Paulo')::date\n) SELECT mes FROM resumo",
               "format": "table",
               "rawQuery": true,
               "editorMode": "code"
@@ -1655,45 +1360,136 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "noValue": "—"
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#F5B84B"
+              },
+              "unit": "kwatth",
+              "decimals": 1
             },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "kWh"
-                },
-                "properties": [
-                  {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "type": "gauge",
-                      "mode": "basic",
-                      "valueDisplayMode": "text"
-                    }
-                  },
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#F5B84B"
-                    }
-                  },
-                  {
-                    "id": "min",
-                    "value": 0
-                  },
-                  {
-                    "id": "decimals",
-                    "value": 1
-                  }
-                ]
-              }
-            ]
+            "overrides": []
           },
           "options": {
-            "showHeader": true,
-            "cellHeight": "sm"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 57,
+          "title": "Meta sazonal do mês",
+          "type": "stat",
+          "gridPos": {
+            "x": 5,
+            "y": 30,
+            "w": 5,
+            "h": 4
+          },
+          "description": "Meta anual de 5.760 kWh distribuída conforme a irradiação média no plano dos painéis de 2020 a 2024.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "SELECT (SELECT target_kwh FROM public.solar_targets WHERE device_sn='2405054309' AND mo=extract(month FROM (now() AT TIME ZONE 'America/Sao_Paulo')::date))",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
+              },
+              "unit": "kwatth",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 58,
+          "title": "Meta mensal atingida",
+          "type": "stat",
+          "gridPos": {
+            "x": 10,
+            "y": 30,
+            "w": 5,
+            "h": 4
+          },
+          "description": "Dias encerrados em São Paulo. Leituras ausentes não são estimadas. O percentual compara o acumulado com a meta do período inteiro.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "WITH resumo AS (\n SELECT sum(production_kwh) AS ano, sum(production_kwh) FILTER(WHERE production_date>=date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS mes,\n count(*) AS dias FROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date>=date_trunc('year',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date AND production_date<(now() AT TIME ZONE 'America/Sao_Paulo')::date\n) SELECT 100*mes/nullif((SELECT target_kwh FROM public.solar_targets WHERE device_sn='2405054309' AND mo=extract(month FROM (now() AT TIME ZONE 'America/Sao_Paulo')::date)),0) FROM resumo",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              },
+              "unit": "percent",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
           }
         },
         {
@@ -1701,10 +1497,10 @@ data:
           "title": "Projeção do mês",
           "type": "stat",
           "gridPos": {
-            "x": 0,
-            "y": 49,
-            "w": 8,
-            "h": 8
+            "x": 15,
+            "y": 30,
+            "w": 5,
+            "h": 4
           },
           "description": "Média dos dias completos medidos no mês multiplicada pelo número de dias do mês. Exige pelo menos sete dias com dados. Não considera previsão meteorológica.",
           "datasource": {
@@ -1751,207 +1547,332 @@ data:
           }
         },
         {
-          "id": 55,
-          "title": "Participação na potência · PV1 e PV2",
-          "type": "timeseries",
+          "id": 91,
+          "title": "Dias medidos no mês",
+          "type": "stat",
           "gridPos": {
-            "x": 8,
-            "y": 49,
-            "w": 16,
-            "h": 8
+            "x": 20,
+            "y": 30,
+            "w": 4,
+            "h": 4
           },
-          "description": "Participação de cada entrada na potência DC total quando a soma é positiva. Diferenças de orientação ou capacidade podem afetar a divisão. Não mede eficiência.",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "100 * (sum(deye_pv1_power_watts{job=\"deye-exporter\"})) / ((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) > 0)",
-              "legendFormat": "PV1",
-              "editorMode": "code",
-              "range": true,
-              "instant": false,
-              "interval": "1m"
-            },
-            {
-              "refId": "B",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "100 * (sum(deye_pv2_power_watts{job=\"deye-exporter\"})) / ((sum(deye_pv1_power_watts{job=\"deye-exporter\"}) + sum(deye_pv2_power_watts{job=\"deye-exporter\"})) > 0)",
-              "legendFormat": "PV2",
-              "editorMode": "code",
-              "range": true,
-              "instant": false,
-              "interval": "1m"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "noValue": "—",
-              "unit": "percent",
-              "min": 0,
-              "max": 100,
-              "decimals": 1,
-              "custom": {
-                "drawStyle": "line",
-                "stacking": {
-                  "mode": "normal",
-                  "group": "pv"
-                },
-                "fillOpacity": 60,
-                "lineWidth": 1,
-                "spanNulls": false,
-                "showPoints": "never"
-              }
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "PV1"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#52B6F6"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "PV2"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#B19AFA"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "legend": {
-              "showLegend": true,
-              "displayMode": "list",
-              "placement": "bottom",
-              "calcs": []
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          }
-        },
-        {
-          "id": 46,
-          "title": "Calendário de geração · 8 semanas (kWh)",
-          "type": "table",
+          "description": "Quantidade de dias com leitura e dias encerrados no mês atual.",
           "datasource": {
             "type": "postgres",
             "uid": "cg1y9v0o3durkf"
           },
-          "gridPos": {
-            "x": 0,
-            "y": 57,
-            "w": 24,
-            "h": 10
-          },
           "targets": [
             {
-              "refId": "A",
               "datasource": {
                 "type": "postgres",
                 "uid": "cg1y9v0o3durkf"
               },
-              "rawSql": "WITH periodo AS (\n SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date AS hoje\n), dias AS (\n SELECT hoje, date_trunc('week', (hoje-1)::timestamp)::date - 49 + n AS dia\n FROM periodo CROSS JOIN generate_series(0,55) n\n), dados AS (\n SELECT dia, date_trunc('week',dia::timestamp)::date AS semana,\n        CASE WHEN dia < hoje THEN production_kwh END AS valor\n FROM dias LEFT JOIN public.solar_daily_production\n ON production_date=dia AND device_sn='2405054309'\n)\nSELECT to_char(semana,'DD/MM') AS \"Semana de\",\n max(valor) FILTER (WHERE dia-semana=0) AS \"Seg\",\n max(valor) FILTER (WHERE dia-semana=1) AS \"Ter\",\n max(valor) FILTER (WHERE dia-semana=2) AS \"Qua\",\n max(valor) FILTER (WHERE dia-semana=3) AS \"Qui\",\n max(valor) FILTER (WHERE dia-semana=4) AS \"Sex\",\n max(valor) FILTER (WHERE dia-semana=5) AS \"Sáb\",\n max(valor) FILTER (WHERE dia-semana=6) AS \"Dom\"\nFROM dados GROUP BY semana ORDER BY semana",
+              "refId": "A",
+              "rawSql": "SELECT count(*)::text || ' de ' || ((now() AT TIME ZONE 'America/Sao_Paulo')::date-date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date)::text\nFROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date>=date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date AND production_date<(now() AT TIME ZONE 'America/Sao_Paulo')::date",
               "format": "table",
+              "rawQuery": true,
               "editorMode": "code"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "custom": {
-                "align": "center",
-                "minWidth": 70
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#B19AFA"
               },
-              "noValue": "—"
+              "unit": "none",
+              "decimals": 1
             },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byType",
-                  "options": "number"
-                },
-                "properties": [
-                  {
-                    "id": "decimals",
-                    "value": 1
-                  },
-                  {
-                    "id": "min",
-                    "value": 0
-                  },
-                  {
-                    "id": "max",
-                    "value": 25
-                  },
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "continuous-YlRd"
-                    }
-                  },
-                  {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "type": "color-background",
-                      "mode": "basic"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Semana de"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 115
-                  }
-                ]
-              }
-            ]
+            "overrides": []
           },
           "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "description": "A data à esquerda indica a segunda-feira. Cores mais intensas indicam maior geração, com escala até 25 kWh. O traço indica ausência de medição ou dia ainda não encerrado. Zero é uma medição válida."
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
         },
         {
-          "id": 37,
-          "title": "Comparativo mensal 2025 × 2026",
+          "id": 60,
+          "title": "Geração no ano",
+          "type": "stat",
+          "gridPos": {
+            "x": 0,
+            "y": 34,
+            "w": 5,
+            "h": 4
+          },
+          "description": "Dias encerrados em São Paulo. Leituras ausentes não são estimadas. O percentual compara o acumulado com a meta do período inteiro.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "WITH resumo AS (\n SELECT sum(production_kwh) AS ano, sum(production_kwh) FILTER(WHERE production_date>=date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS mes,\n count(*) AS dias FROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date>=date_trunc('year',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date AND production_date<(now() AT TIME ZONE 'America/Sao_Paulo')::date\n) SELECT ano FROM resumo",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#F5B84B"
+              },
+              "unit": "kwatth",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 92,
+          "title": "Meta anual",
+          "type": "stat",
+          "gridPos": {
+            "x": 5,
+            "y": 34,
+            "w": 5,
+            "h": 4
+          },
+          "description": "Estimativa comercial informada para a usina.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "SELECT annual_kwh FROM public.solar_plant WHERE device_sn='2405054309'",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
+              },
+              "unit": "kwatth",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 59,
+          "title": "Meta anual atingida",
+          "type": "stat",
+          "gridPos": {
+            "x": 10,
+            "y": 34,
+            "w": 5,
+            "h": 4
+          },
+          "description": "Dias encerrados em São Paulo. Leituras ausentes não são estimadas. O percentual compara o acumulado com a meta do período inteiro. Meta de 5.760 kWh.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "WITH resumo AS (\n SELECT sum(production_kwh) AS ano, sum(production_kwh) FILTER(WHERE production_date>=date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS mes,\n count(*) AS dias FROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date>=date_trunc('year',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date AND production_date<(now() AT TIME ZONE 'America/Sao_Paulo')::date\n) SELECT 100*ano/(SELECT annual_kwh FROM public.solar_plant WHERE device_sn='2405054309') FROM resumo",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              },
+              "unit": "percent",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 61,
+          "title": "Produção específica no ano",
+          "type": "stat",
+          "gridPos": {
+            "x": 15,
+            "y": 34,
+            "w": 5,
+            "h": 4
+          },
+          "description": "Produção registrada do ano dividida pela capacidade instalada de 4,56 kWp.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "WITH resumo AS (\n SELECT sum(production_kwh) AS ano, sum(production_kwh) FILTER(WHERE production_date>=date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS mes,\n count(*) AS dias FROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date>=date_trunc('year',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date AND production_date<(now() AT TIME ZONE 'America/Sao_Paulo')::date\n) SELECT ano/(SELECT kwp FROM public.solar_plant WHERE device_sn='2405054309') FROM resumo",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
+              },
+              "unit": "suffix: kWh/kWp",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 62,
+          "title": "Dias sem registro no ano",
+          "type": "stat",
+          "gridPos": {
+            "x": 20,
+            "y": 34,
+            "w": 4,
+            "h": 4
+          },
+          "description": "Dias encerrados desde 1º de janeiro que ainda não têm medição.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "WITH resumo AS (\n SELECT sum(production_kwh) AS ano, sum(production_kwh) FILTER(WHERE production_date>=date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS mes,\n count(*) AS dias FROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date>=date_trunc('year',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date AND production_date<(now() AT TIME ZONE 'America/Sao_Paulo')::date\n) SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date-date_trunc('year',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date-dias FROM resumo",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#B19AFA"
+              },
+              "unit": "short",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 63,
+          "title": "Ano atual · produção registrada e meta sazonal (kWh)",
           "type": "barchart",
           "datasource": {
             "type": "postgres",
@@ -1959,9 +1880,9 @@ data:
           },
           "gridPos": {
             "x": 0,
-            "y": 67,
+            "y": 38,
             "w": 24,
-            "h": 8
+            "h": 9
           },
           "targets": [
             {
@@ -1970,7 +1891,7 @@ data:
                 "type": "postgres",
                 "uid": "cg1y9v0o3durkf"
               },
-              "rawSql": "WITH meses AS (\n  SELECT m, (ARRAY['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'])[m] AS nome\n  FROM generate_series(1,12) AS m\n)\nSELECT nome AS \"Mês\",\n  round(sum(production_kwh) FILTER (WHERE production_date < DATE '2026-01-01'),1) AS \"2025\",\n  round(sum(production_kwh) FILTER (WHERE production_date >= DATE '2026-01-01'),1) AS \"2026\"\nFROM meses LEFT JOIN public.solar_daily_production\n  ON extract(month FROM production_date) = m AND device_sn='2405054309'\n  AND production_date >= DATE '2025-01-01' AND production_date < DATE '2027-01-01'\nGROUP BY m,nome ORDER BY m",
+              "rawSql": "SELECT (ARRAY['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'])[mo] AS \"Mês\",\n round(sum(production_kwh),1) AS \"Registrada\",round(target_kwh,1) AS \"Meta\"\nFROM public.solar_targets t LEFT JOIN public.solar_daily_production p\n ON p.device_sn=t.device_sn AND production_date>=date_trunc('year',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date AND production_date<(now() AT TIME ZONE 'America/Sao_Paulo')::date\n AND extract(month FROM production_date)=mo\nWHERE t.device_sn='2405054309' GROUP BY mo,target_kwh ORDER BY mo",
               "format": "table",
               "editorMode": "code"
             }
@@ -1988,22 +1909,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "2025"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#52B6F6"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "2026"
+                  "options": "Registrada"
                 },
                 "properties": [
                   {
@@ -2014,10 +1920,25 @@ data:
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Meta"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52B6F6"
+                    }
+                  }
+                ]
               }
             ]
           },
-          "description": "Soma das leituras existentes de cada mês. Meses incompletos podem ter totais menores. Confira os dias ausentes no histórico.",
+          "description": "Barras mensais em kWh. A meta anual é distribuída pela irradiação estimada na orientação dos módulos. Meses sem medição ficam sem barra de produção. A coluna de meta sempre representa o mês inteiro.",
           "options": {
             "orientation": "auto",
             "xField": "Mês",
@@ -2039,13 +1960,2118 @@ data:
           }
         },
         {
+          "id": 87,
+          "type": "row",
+          "title": "Clima de Hortolândia · Open-Meteo",
+          "collapsed": false,
+          "gridPos": {
+            "x": 0,
+            "y": 47,
+            "w": 24,
+            "h": 1
+          },
+          "panels": []
+        },
+        {
+          "id": 64,
+          "title": "Último clima disponível",
+          "type": "stat",
+          "gridPos": {
+            "x": 0,
+            "y": 48,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Open-Meteo · CC BY 4.0 · estimativa municipal. Últimos sete dias provisórios. ",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "SELECT to_char(day,'DD/MM/YYYY') FROM public.solar_weather WHERE day<(now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY day DESC LIMIT 1",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Sem clima",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
+              },
+              "unit": "none",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 65,
+          "title": "Irradiação no plano",
+          "type": "stat",
+          "gridPos": {
+            "x": 6,
+            "y": 48,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Open-Meteo · CC BY 4.0 · estimativa municipal. Últimos sete dias provisórios. Inclinação de 20° e orientação de 15° a leste do norte, ambas estimadas.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "SELECT tilted_kwh_m2 FROM public.solar_weather WHERE day<(now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY day DESC LIMIT 1",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#F5B84B"
+              },
+              "unit": "suffix: kWh/m²",
+              "decimals": 2
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 66,
+          "title": "Chuva no dia",
+          "type": "stat",
+          "gridPos": {
+            "x": 12,
+            "y": 48,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Open-Meteo · CC BY 4.0 · estimativa municipal. Últimos sete dias provisórios. ",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "SELECT rain_mm FROM public.solar_weather WHERE day<(now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY day DESC LIMIT 1",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
+              },
+              "unit": "suffix: mm",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 67,
+          "title": "Dias sem chuva ≥ 1 mm",
+          "type": "stat",
+          "gridPos": {
+            "x": 18,
+            "y": 48,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Dias completos consecutivos desde a última precipitação estimada de pelo menos 1 mm. Não determina se os painéis estão limpos.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "SELECT CASE WHEN count(*)=max(day)-min(day)+1 AND max(day)=(now() AT TIME ZONE 'America/Sao_Paulo')::date-1 THEN max(day)-min(day) END\n FROM public.solar_weather WHERE day >= (SELECT max(day) FROM public.solar_weather WHERE rain_mm>=1 AND day<(now() AT TIME ZONE 'America/Sao_Paulo')::date) AND day<(now() AT TIME ZONE 'America/Sao_Paulo')::date",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              },
+              "unit": "short",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "textMode": "value",
+            "colorMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 68,
+          "title": "Irradiação e produção · 30 dias",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 52,
+            "w": 12,
+            "h": 9
+          },
+          "description": "Open-Meteo · CC BY 4.0 · estimativa municipal. Últimos sete dias provisórios. Barras de irradiação e linha de geração registrada.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "SELECT (day+time '12:00') AT TIME ZONE 'America/Sao_Paulo' AS \"time\", tilted_kwh_m2 AS \"Irradiação\",production_kwh AS \"Geração\"\nFROM public.solar_weather LEFT JOIN public.solar_daily_production ON day=production_date AND device_sn='2405054309'\nWHERE day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-30 AND day<(now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY day",
+              "format": "time_series",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "unit": "suffix: kWh/m²",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
+              },
+              "decimals": 1,
+              "custom": {
+                "drawStyle": "bars",
+                "showPoints": "never",
+                "lineWidth": 0,
+                "fillOpacity": 80,
+                "spanNulls": false,
+                "gradientMode": "opacity",
+                "barWidthFactor": 0.75
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Geração"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "kwatth"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#F5B84B"
+                    }
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.drawStyle",
+                    "value": "line"
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.showPoints",
+                    "value": "auto"
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "timeFrom": "30d/d"
+        },
+        {
+          "id": 69,
+          "title": "Chuva e nebulosidade · 30 dias",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 52,
+            "w": 12,
+            "h": 9
+          },
+          "description": "Open-Meteo · CC BY 4.0 · estimativa municipal. Últimos sete dias provisórios. Precipitação total e cobertura média de nuvens.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "SELECT (day+time '12:00') AT TIME ZONE 'America/Sao_Paulo' AS \"time\", rain_mm AS \"Chuva\",cloud_pct AS \"Nuvens\" FROM public.solar_weather WHERE day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-30 AND day<(now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY day",
+              "format": "time_series",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "unit": "suffix: mm",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52B6F6"
+              },
+              "decimals": 1,
+              "custom": {
+                "drawStyle": "bars",
+                "showPoints": "never",
+                "lineWidth": 0,
+                "fillOpacity": 80,
+                "spanNulls": false,
+                "gradientMode": "opacity",
+                "barWidthFactor": 0.75
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Nuvens"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B19AFA"
+                    }
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.drawStyle",
+                    "value": "line"
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.showPoints",
+                    "value": "auto"
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "timeFrom": "30d/d"
+        },
+        {
+          "id": 71,
+          "title": "Geração observada e referência pelo clima · 30 dias",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 61,
+            "w": 12,
+            "h": 9
+          },
+          "description": "Open-Meteo · CC BY 4.0 · estimativa municipal. Últimos sete dias provisórios. Irradiação do dia multiplicada pela meta anual dividida pela irradiação anual média de 2020–2024. Não isola efeitos de sombra, temperatura ou sujeira.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "WITH ref AS (\n SELECT annual_kwh/(SELECT sum(tilted_kwh_m2)/5 FROM public.solar_weather\n WHERE day BETWEEN '2020-01-01' AND '2024-12-31' AND source='archive' HAVING count(*)=1827) AS fator FROM public.solar_plant WHERE device_sn='2405054309'\n)\nSELECT (day+time '12:00') AT TIME ZONE 'America/Sao_Paulo' AS \"time\",production_kwh AS \"Registrada\",tilted_kwh_m2*fator AS \"Referência\"\nFROM public.solar_weather CROSS JOIN ref LEFT JOIN public.solar_daily_production ON production_date=day AND device_sn='2405054309'\nWHERE day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-30 AND day<(now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY day",
+              "format": "time_series",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "unit": "kwatth",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#39C7A6"
+              },
+              "decimals": 1,
+              "custom": {
+                "drawStyle": "line",
+                "showPoints": "auto",
+                "lineWidth": 2,
+                "fillOpacity": 14,
+                "spanNulls": false,
+                "gradientMode": "opacity"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Referência"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#F5B84B"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "timeFrom": "30d/d"
+        },
+        {
+          "id": 70,
+          "title": "Temperatura média do ar · 30 dias",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 61,
+            "w": 12,
+            "h": 9
+          },
+          "description": "Open-Meteo · CC BY 4.0 · estimativa municipal. Últimos sete dias provisórios. A dois metros do solo.",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cg1y9v0o3durkf"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "refId": "A",
+              "rawSql": "SELECT (day+time '12:00') AT TIME ZONE 'America/Sao_Paulo' AS \"time\", temp_c AS \"Temperatura\" FROM public.solar_weather WHERE day >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-30 AND day<(now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY day",
+              "format": "time_series",
+              "rawQuery": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "unit": "celsius",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#F5B84B"
+              },
+              "decimals": 1,
+              "custom": {
+                "drawStyle": "line",
+                "showPoints": "auto",
+                "lineWidth": 2,
+                "fillOpacity": 14,
+                "spanNulls": false,
+                "gradientMode": "opacity"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "timeFrom": "30d/d"
+        },
+        {
+          "id": 88,
+          "type": "row",
+          "title": "Manutenção e limpeza",
+          "collapsed": true,
+          "gridPos": {
+            "x": 0,
+            "y": 70,
+            "w": 24,
+            "h": 1
+          },
+          "panels": [
+            {
+              "id": 72,
+              "title": "Última limpeza completa",
+              "type": "stat",
+              "gridPos": {
+                "x": 0,
+                "y": 71,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Apenas limpezas completas encerradas.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT coalesce(to_char(max(day),'DD/MM/YYYY'),'Sem registro') FROM public.solar_service WHERE device_sn='2405054309' AND day<=(now() AT TIME ZONE 'America/Sao_Paulo')::date AND kind='limpeza completa'",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#52B6F6"
+                  },
+                  "unit": "none",
+                  "decimals": 1
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 73,
+              "title": "Dias desde a limpeza",
+              "type": "stat",
+              "gridPos": {
+                "x": 6,
+                "y": 71,
+                "w": 6,
+                "h": 4
+              },
+              "description": "A instalação não conta como limpeza.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date-max(day) FROM public.solar_service WHERE device_sn='2405054309' AND day<=(now() AT TIME ZONE 'America/Sao_Paulo')::date AND kind='limpeza completa'",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Sem limpeza",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#B19AFA"
+                  },
+                  "unit": "short",
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 74,
+              "title": "Pares disponíveis · de 30",
+              "type": "stat",
+              "gridPos": {
+                "x": 12,
+                "y": 71,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Mesma distância em dias da última limpeza completa. O dia da intervenção é excluído.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT count(*) FROM public.solar_cleaning_pairs WHERE device_sn='2405054309'",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#52B6F6"
+                  },
+                  "unit": "short",
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 75,
+              "title": "Variação ajustada pela luz",
+              "type": "stat",
+              "gridPos": {
+                "x": 18,
+                "y": 71,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Compara geração por unidade de irradiação em pelo menos sete pares válidos. Não comprova causalidade.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT CASE WHEN count(*)>=7 THEN 100*((sum(after_kwh)/sum(after_sun))/nullif(sum(before_kwh)/sum(before_sun),0)-1) END\nFROM public.solar_cleaning_pairs WHERE device_sn='2405054309' AND before_sun>0 AND after_sun>0",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Aguardando dados",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#39C7A6"
+                  },
+                  "unit": "percent",
+                  "decimals": 1
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 95,
+              "title": "Meses desde a instalação",
+              "type": "stat",
+              "gridPos": {
+                "x": 0,
+                "y": 75,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Meses de calendário desde janeiro de 2025. O dia exato da instalação não foi informado.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT (extract(year FROM age(date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date::timestamp,installed_month::timestamp))*12+extract(month FROM age(date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date::timestamp,installed_month::timestamp)))::int FROM public.solar_plant WHERE device_sn='2405054309'",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#52B6F6"
+                  },
+                  "unit": "short",
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 96,
+              "title": "Última inspeção",
+              "type": "stat",
+              "gridPos": {
+                "x": 6,
+                "y": 75,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Inspeções registradas, independentemente da limpeza.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT coalesce(to_char(max(day),'DD/MM/YYYY'),'Sem registro') FROM public.solar_service WHERE device_sn='2405054309' AND day<=(now() AT TIME ZONE 'America/Sao_Paulo')::date AND kind='inspeção'",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#39C7A6"
+                  },
+                  "unit": "none",
+                  "decimals": 1
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 93,
+              "title": "Diferença antes e depois",
+              "type": "stat",
+              "gridPos": {
+                "x": 12,
+                "y": 75,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Média das diferenças entre os pares de dias, sem correção climática. Exige ao menos sete pares.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT CASE WHEN count(*)>=7 THEN avg(after_kwh-before_kwh) END FROM public.solar_cleaning_pairs WHERE device_sn='2405054309'",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Aguardando dados",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#F5B84B"
+                  },
+                  "unit": "suffix: kWh/dia",
+                  "decimals": 1
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 94,
+              "title": "Variação bruta dos pares",
+              "type": "stat",
+              "gridPos": {
+                "x": 18,
+                "y": 75,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Variação total em kWh dos dias comparáveis multiplicada pela tarifa. Inclui efeitos climáticos e não equivale à economia de uma limpeza.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT CASE WHEN count(*)>=7 THEN sum(after_kwh-before_kwh)*(CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,8})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) END FROM public.solar_cleaning_pairs WHERE device_sn='2405054309'",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Aguardando dados",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#52B6F6"
+                  },
+                  "unit": "prefix:R$ ",
+                  "decimals": 2
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 76,
+              "title": "Histórico de manutenção",
+              "type": "table",
+              "gridPos": {
+                "x": 0,
+                "y": 79,
+                "w": 12,
+                "h": 9
+              },
+              "description": "Inspeções, reparos e limpezas registrados pelo operador. O painel fica vazio até haver registros suficientes.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT to_char(day,'DD/MM/YYYY') AS \"Data\",kind AS \"Serviço\",notes AS \"Observações\",cost_brl AS \"Custo (R$)\" FROM public.solar_service WHERE device_sn='2405054309' AND day<=(now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY day DESC",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—"
+                },
+                "overrides": []
+              },
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              }
+            },
+            {
+              "id": 77,
+              "title": "Antes e depois da limpeza · kWh por dia",
+              "type": "barchart",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "gridPos": {
+                "x": 12,
+                "y": 79,
+                "w": 12,
+                "h": 9
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "rawSql": "SELECT distance::text || ' d' AS \"Distância\",before_kwh AS \"Antes\",after_kwh AS \"Depois\" FROM public.solar_cleaning_pairs WHERE device_sn='2405054309' ORDER BY distance",
+                  "format": "table",
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "mappings": [],
+                  "unit": "kwatth",
+                  "decimals": 1
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Antes"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "#52B6F6"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Depois"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "#39C7A6"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "description": "Cada par reúne o mesmo número de dias antes e depois da última limpeza completa. Exibe somente datas com as duas leituras. O painel fica vazio até haver registros suficientes.",
+              "options": {
+                "orientation": "auto",
+                "xField": "Distância",
+                "showValue": "never",
+                "stacking": "none",
+                "groupWidth": 0.7,
+                "barWidth": 0.9,
+                "barRadius": 0.15,
+                "fullHighlight": true,
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "type": "row",
+          "title": "Investimento e retorno",
+          "collapsed": true,
+          "gridPos": {
+            "x": 0,
+            "y": 71,
+            "w": 24,
+            "h": 1
+          },
+          "panels": [
+            {
+              "id": 78,
+              "title": "Investimento inicial",
+              "type": "stat",
+              "gridPos": {
+                "x": 0,
+                "y": 72,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Valor informado da instalação.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT investment_brl FROM public.solar_plant WHERE device_sn='2405054309'",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#52B6F6"
+                  },
+                  "unit": "prefix:R$ ",
+                  "decimals": 2
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 79,
+              "title": "Valor bruto acumulado",
+              "type": "stat",
+              "gridPos": {
+                "x": 6,
+                "y": 72,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Toda a produção registrada à tarifa selecionada. Não equivale ao valor economizado na conta.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT sum(production_kwh)*(CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,8})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END) FROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date<(now() AT TIME ZONE 'America/Sao_Paulo')::date",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#F5B84B"
+                  },
+                  "unit": "prefix:R$ ",
+                  "decimals": 2
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 80,
+              "title": "Economia líquida registrada",
+              "type": "stat",
+              "gridPos": {
+                "x": 12,
+                "y": 72,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Economias mensais informadas até o mês anterior menos despesas de manutenção registradas.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "WITH f AS (\n SELECT investment_brl AS inicial,annual_kwh,\n (SELECT sum(savings_brl) FROM public.solar_savings WHERE device_sn='2405054309' AND month<date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS economia,\n (SELECT coalesce(sum(cost_brl),0) FROM public.solar_service WHERE device_sn='2405054309' AND day<=(now() AT TIME ZONE 'America/Sao_Paulo')::date) AS custos\n FROM public.solar_plant WHERE device_sn='2405054309'\n) SELECT economia-custos FROM f",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Sem lançamentos",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#39C7A6"
+                  },
+                  "unit": "prefix:R$ ",
+                  "decimals": 2
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 81,
+              "title": "Investimento recuperado",
+              "type": "stat",
+              "gridPos": {
+                "x": 18,
+                "y": 72,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Usa apenas economias informadas menos manutenção. A produção bruta não entra como economia.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "WITH f AS (\n SELECT investment_brl AS inicial,annual_kwh,\n (SELECT sum(savings_brl) FROM public.solar_savings WHERE device_sn='2405054309' AND month<date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS economia,\n (SELECT coalesce(sum(cost_brl),0) FROM public.solar_service WHERE device_sn='2405054309' AND day<=(now() AT TIME ZONE 'America/Sao_Paulo')::date) AS custos\n FROM public.solar_plant WHERE device_sn='2405054309'\n) SELECT 100*(economia-custos)/inicial FROM f",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Sem lançamentos",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#39C7A6"
+                  },
+                  "unit": "percent",
+                  "decimals": 1
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 82,
+              "title": "Prazo teórico · cenário bruto",
+              "type": "stat",
+              "gridPos": {
+                "x": 0,
+                "y": 76,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Investimento dividido pela meta anual valorizada integralmente à tarifa. Cenário ilustrativo sem compensação, despesas ou degradação. Não prevê o retorno real.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "WITH f AS (\n SELECT investment_brl AS inicial,annual_kwh,\n (SELECT sum(savings_brl) FROM public.solar_savings WHERE device_sn='2405054309' AND month<date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS economia,\n (SELECT coalesce(sum(cost_brl),0) FROM public.solar_service WHERE device_sn='2405054309' AND day<=(now() AT TIME ZONE 'America/Sao_Paulo')::date) AS custos\n FROM public.solar_plant WHERE device_sn='2405054309'\n) SELECT inicial/nullif(annual_kwh*(CASE WHEN trim(${tarifa:sqlstring}) ~ '^[0-9]{1,3}([.,][0-9]{1,8})?$'\n THEN replace(trim(${tarifa:sqlstring}), ',', '.')::numeric END),0) FROM f",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#F5B84B"
+                  },
+                  "unit": "suffix: anos",
+                  "decimals": 2
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 83,
+              "title": "Saldo a recuperar",
+              "type": "stat",
+              "gridPos": {
+                "x": 6,
+                "y": 76,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Considera exclusivamente economia e despesas registradas.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "WITH f AS (\n SELECT investment_brl AS inicial,annual_kwh,\n (SELECT sum(savings_brl) FROM public.solar_savings WHERE device_sn='2405054309' AND month<date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date) AS economia,\n (SELECT coalesce(sum(cost_brl),0) FROM public.solar_service WHERE device_sn='2405054309' AND day<=(now() AT TIME ZONE 'America/Sao_Paulo')::date) AS custos\n FROM public.solar_plant WHERE device_sn='2405054309'\n) SELECT greatest(inicial-economia+custos,0) FROM f WHERE economia IS NOT NULL AND inicial IS NOT NULL",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Sem lançamentos",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#52B6F6"
+                  },
+                  "unit": "prefix:R$ ",
+                  "decimals": 2
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 84,
+              "title": "Meses com economia lançada",
+              "type": "stat",
+              "gridPos": {
+                "x": 12,
+                "y": 76,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Total de meses encerrados com lançamentos.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT count(*) FROM public.solar_savings WHERE device_sn='2405054309' AND month<date_trunc('month',(now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp)::date",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#B19AFA"
+                  },
+                  "unit": "short",
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            },
+            {
+              "id": 85,
+              "title": "Custos de manutenção",
+              "type": "stat",
+              "gridPos": {
+                "x": 18,
+                "y": 76,
+                "w": 6,
+                "h": 4
+              },
+              "description": "Somente despesas registradas.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT sum(cost_brl) FROM public.solar_service WHERE device_sn='2405054309' AND day<=(now() AT TIME ZONE 'America/Sao_Paulo')::date",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Sem lançamentos",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#52B6F6"
+                  },
+                  "unit": "prefix:R$ ",
+                  "decimals": 2
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "graphMode": "none",
+                "textMode": "value",
+                "colorMode": "value",
+                "justifyMode": "center"
+              }
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "type": "row",
+          "title": "Histórico e tendências",
+          "collapsed": true,
+          "gridPos": {
+            "x": 0,
+            "y": 72,
+            "w": 24,
+            "h": 1
+          },
+          "panels": [
+            {
+              "id": 51,
+              "title": "Potência média por hora · 7 janelas de 24 h",
+              "type": "status-history",
+              "gridPos": {
+                "x": 0,
+                "y": 73,
+                "w": 24,
+                "h": 10
+              },
+              "description": "Potência média da PV1 em janelas horárias com ao menos 45 minutos observados. Cada linha recua 24 h.",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m]) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m]) >= 45)",
+                  "legendFormat": "Últimas 24 h",
+                  "editorMode": "code",
+                  "range": true,
+                  "instant": false,
+                  "interval": "1h"
+                },
+                {
+                  "refId": "B",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 1d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 1d) >= 45)",
+                  "legendFormat": "−1 d",
+                  "editorMode": "code",
+                  "range": true,
+                  "instant": false,
+                  "interval": "1h"
+                },
+                {
+                  "refId": "C",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 2d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 2d) >= 45)",
+                  "legendFormat": "−2 d",
+                  "editorMode": "code",
+                  "range": true,
+                  "instant": false,
+                  "interval": "1h"
+                },
+                {
+                  "refId": "D",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 3d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 3d) >= 45)",
+                  "legendFormat": "−3 d",
+                  "editorMode": "code",
+                  "range": true,
+                  "instant": false,
+                  "interval": "1h"
+                },
+                {
+                  "refId": "E",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 4d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 4d) >= 45)",
+                  "legendFormat": "−4 d",
+                  "editorMode": "code",
+                  "range": true,
+                  "instant": false,
+                  "interval": "1h"
+                },
+                {
+                  "refId": "F",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 5d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 5d) >= 45)",
+                  "legendFormat": "−5 d",
+                  "editorMode": "code",
+                  "range": true,
+                  "instant": false,
+                  "interval": "1h"
+                },
+                {
+                  "refId": "G",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "avg_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 6d) and (count_over_time(((sum(deye_pv1_power_watts{job=\"deye-exporter\"})) >= 0)[1h:1m] offset 6d) >= 45)",
+                  "legendFormat": "−6 d",
+                  "editorMode": "code",
+                  "range": true,
+                  "instant": false,
+                  "interval": "1h"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "min": 0,
+                  "color": {
+                    "mode": "continuous-YlRd"
+                  },
+                  "unit": "watt",
+                  "decimals": 0,
+                  "custom": {
+                    "fillOpacity": 90,
+                    "lineWidth": 0,
+                    "spanNulls": false
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "showValue": "auto",
+                "rowHeight": 0.88,
+                "colWidth": 0.94,
+                "legend": {
+                  "showLegend": false
+                },
+                "tooltip": {
+                  "mode": "single"
+                }
+              },
+              "timeFrom": "24h",
+              "interval": "1h",
+              "maxDataPoints": 500
+            },
+            {
+              "id": 52,
+              "title": "Geração diária e média dos 30 dias anteriores",
+              "type": "timeseries",
+              "gridPos": {
+                "x": 0,
+                "y": 83,
+                "w": 16,
+                "h": 10
+              },
+              "description": "A média considera as datas com leitura nos 30 dias anteriores a cada dia, com pelo menos sete registros. Um intervalo sem medição fica em branco.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "WITH dias AS (\n SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date - n AS dia FROM generate_series(1,90) n\n), serie AS (\n SELECT dia, production_kwh AS energia\n FROM dias LEFT JOIN public.solar_daily_production ON production_date=dia AND device_sn='2405054309'\n), historico AS (\n SELECT dia, energia, CASE WHEN count(energia) OVER w >= 7 THEN avg(energia) OVER w END AS media\n FROM serie WINDOW w AS (ORDER BY dia ROWS BETWEEN 30 PRECEDING AND 1 PRECEDING)\n)\nSELECT (dia + time '12:00') AT TIME ZONE 'America/Sao_Paulo' AS \"time\",\n energia AS \"Produção\", media AS \"Média anterior\"\nFROM historico WHERE dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date-60 ORDER BY dia",
+                  "format": "time_series",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—",
+                  "unit": "kwatth",
+                  "min": 0,
+                  "decimals": 1,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "#F5B84B"
+                  },
+                  "custom": {
+                    "drawStyle": "bars",
+                    "barWidthFactor": 0.75,
+                    "lineWidth": 0,
+                    "fillOpacity": 80,
+                    "spanNulls": false,
+                    "showPoints": "never"
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Média anterior"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.drawStyle",
+                        "value": "line"
+                      },
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 3
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 0
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "#52B6F6"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "legend": {
+                  "showLegend": true,
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "calcs": []
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "timeFrom": "60d/d"
+            },
+            {
+              "id": 53,
+              "title": "Maiores gerações diárias",
+              "type": "table",
+              "gridPos": {
+                "x": 16,
+                "y": 83,
+                "w": 8,
+                "h": 10
+              },
+              "description": "As sete maiores leituras diárias do histórico em kWh.",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "refId": "A",
+                  "rawSql": "SELECT to_char(production_date,'DD/MM/YYYY') AS \"Data\", production_kwh AS \"kWh\"\nFROM public.solar_daily_production WHERE device_sn='2405054309' AND production_date < (now() AT TIME ZONE 'America/Sao_Paulo')::date\nORDER BY production_kwh DESC, production_date DESC LIMIT 7",
+                  "format": "table",
+                  "rawQuery": true,
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "—"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "kWh"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "gauge",
+                          "mode": "basic",
+                          "valueDisplayMode": "text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "#F5B84B"
+                        }
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+              }
+            },
+            {
+              "id": 46,
+              "title": "Calendário de geração · 8 semanas (kWh)",
+              "type": "table",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "gridPos": {
+                "x": 0,
+                "y": 93,
+                "w": 24,
+                "h": 10
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "rawSql": "WITH periodo AS (\n SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date AS hoje\n), dias AS (\n SELECT hoje, date_trunc('week', (hoje-1)::timestamp)::date - 49 + n AS dia\n FROM periodo CROSS JOIN generate_series(0,55) n\n), dados AS (\n SELECT dia, date_trunc('week',dia::timestamp)::date AS semana,\n        CASE WHEN dia < hoje THEN production_kwh END AS valor\n FROM dias LEFT JOIN public.solar_daily_production\n ON production_date=dia AND device_sn='2405054309'\n)\nSELECT to_char(semana,'DD/MM') AS \"Semana de\",\n max(valor) FILTER (WHERE dia-semana=0) AS \"Seg\",\n max(valor) FILTER (WHERE dia-semana=1) AS \"Ter\",\n max(valor) FILTER (WHERE dia-semana=2) AS \"Qua\",\n max(valor) FILTER (WHERE dia-semana=3) AS \"Qui\",\n max(valor) FILTER (WHERE dia-semana=4) AS \"Sex\",\n max(valor) FILTER (WHERE dia-semana=5) AS \"Sáb\",\n max(valor) FILTER (WHERE dia-semana=6) AS \"Dom\"\nFROM dados GROUP BY semana ORDER BY semana",
+                  "format": "table",
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "center",
+                    "minWidth": 70
+                  },
+                  "noValue": "—"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byType",
+                      "options": "number"
+                    },
+                    "properties": [
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 25
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "continuous-YlRd"
+                        }
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-background",
+                          "mode": "basic"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Semana de"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 115
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                }
+              },
+              "description": "A data à esquerda indica a segunda-feira. Cores mais intensas indicam maior geração, com escala até 25 kWh. O traço indica ausência de medição ou dia ainda não encerrado. Zero é uma medição válida."
+            },
+            {
+              "id": 37,
+              "title": "Comparativo mensal 2025 × 2026",
+              "type": "barchart",
+              "datasource": {
+                "type": "postgres",
+                "uid": "cg1y9v0o3durkf"
+              },
+              "gridPos": {
+                "x": 0,
+                "y": 103,
+                "w": 24,
+                "h": 8
+              },
+              "targets": [
+                {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "postgres",
+                    "uid": "cg1y9v0o3durkf"
+                  },
+                  "rawSql": "WITH meses AS (\n  SELECT m, (ARRAY['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'])[m] AS nome\n  FROM generate_series(1,12) AS m\n)\nSELECT nome AS \"Mês\",\n  round(sum(production_kwh) FILTER (WHERE production_date < DATE '2026-01-01'),1) AS \"2025\",\n  round(sum(production_kwh) FILTER (WHERE production_date >= DATE '2026-01-01'),1) AS \"2026\"\nFROM meses LEFT JOIN public.solar_daily_production\n  ON extract(month FROM production_date) = m AND device_sn='2405054309'\n  AND production_date >= DATE '2025-01-01' AND production_date < DATE '2027-01-01'\nGROUP BY m,nome ORDER BY m",
+                  "format": "table",
+                  "editorMode": "code"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "mappings": [],
+                  "unit": "kwatth",
+                  "decimals": 1
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "2025"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "#52B6F6"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "2026"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "#F5B84B"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "description": "Soma das leituras existentes de cada mês. Meses incompletos podem ter totais menores. Confira os dias ausentes no histórico.",
+              "options": {
+                "orientation": "auto",
+                "xField": "Mês",
+                "showValue": "auto",
+                "stacking": "none",
+                "groupWidth": 0.7,
+                "barWidth": 0.9,
+                "barRadius": 0.15,
+                "fullHighlight": true,
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": 9,
           "title": "Rede elétrica · corrente alternada",
           "type": "row",
           "collapsed": true,
           "gridPos": {
             "x": 0,
-            "y": 75,
+            "y": 73,
             "w": 24,
             "h": 1
           },
@@ -2060,7 +4086,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 76,
+                "y": 74,
                 "w": 8,
                 "h": 5
               },
@@ -2134,7 +4160,7 @@ data:
               },
               "gridPos": {
                 "x": 8,
-                "y": 76,
+                "y": 74,
                 "w": 8,
                 "h": 5
               },
@@ -2208,7 +4234,7 @@ data:
               },
               "gridPos": {
                 "x": 16,
-                "y": 76,
+                "y": 74,
                 "w": 8,
                 "h": 5
               },
@@ -2291,7 +4317,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 81,
+                "y": 79,
                 "w": 12,
                 "h": 7
               },
@@ -2379,7 +4405,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 81,
+                "y": 79,
                 "w": 12,
                 "h": 7
               },
@@ -2461,19 +4487,19 @@ data:
         },
         {
           "id": 19,
-          "title": "Entradas solares · corrente contínua",
+          "title": "Entrada solar · PV1",
           "type": "row",
           "collapsed": true,
           "gridPos": {
             "x": 0,
-            "y": 76,
+            "y": 74,
             "w": 24,
             "h": 1
           },
           "panels": [
             {
               "id": 20,
-              "title": "Potência por entrada",
+              "title": "Potência · PV1",
               "type": "timeseries",
               "datasource": {
                 "type": "prometheus",
@@ -2481,7 +4507,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 77,
+                "y": 75,
                 "w": 8,
                 "h": 8
               },
@@ -2495,16 +4521,6 @@ data:
                   "expr": "deye_pv1_power_watts{job=\"deye-exporter\"}",
                   "range": true,
                   "legendFormat": "PV1"
-                },
-                {
-                  "refId": "B",
-                  "datasource": {
-                    "type": "prometheus",
-                    "uid": "prometheus"
-                  },
-                  "expr": "deye_pv2_power_watts{job=\"deye-exporter\"}",
-                  "range": true,
-                  "legendFormat": "PV2"
                 }
               ],
               "fieldConfig": {
@@ -2566,31 +4582,6 @@ data:
                         }
                       }
                     ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "PV2"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "mode": "fixed",
-                          "fixedColor": "#B19AFA"
-                        }
-                      },
-                      {
-                        "id": "custom.lineStyle",
-                        "value": {
-                          "fill": "dash",
-                          "dash": [
-                            7,
-                            5
-                          ]
-                        }
-                      }
-                    ]
                   }
                 ]
               },
@@ -2612,7 +4603,7 @@ data:
             },
             {
               "id": 21,
-              "title": "Tensão DC por entrada",
+              "title": "Tensão DC · PV1",
               "type": "timeseries",
               "datasource": {
                 "type": "prometheus",
@@ -2620,7 +4611,7 @@ data:
               },
               "gridPos": {
                 "x": 8,
-                "y": 77,
+                "y": 75,
                 "w": 8,
                 "h": 8
               },
@@ -2634,16 +4625,6 @@ data:
                   "expr": "deye_pv1_voltage_volts{job=\"deye-exporter\"}",
                   "range": true,
                   "legendFormat": "PV1"
-                },
-                {
-                  "refId": "B",
-                  "datasource": {
-                    "type": "prometheus",
-                    "uid": "prometheus"
-                  },
-                  "expr": "deye_pv2_voltage_volts{job=\"deye-exporter\"}",
-                  "range": true,
-                  "legendFormat": "PV2"
                 }
               ],
               "fieldConfig": {
@@ -2705,31 +4686,6 @@ data:
                         }
                       }
                     ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "PV2"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "mode": "fixed",
-                          "fixedColor": "#B19AFA"
-                        }
-                      },
-                      {
-                        "id": "custom.lineStyle",
-                        "value": {
-                          "fill": "dash",
-                          "dash": [
-                            7,
-                            5
-                          ]
-                        }
-                      }
-                    ]
                   }
                 ]
               },
@@ -2751,7 +4707,7 @@ data:
             },
             {
               "id": 22,
-              "title": "Corrente DC por entrada",
+              "title": "Corrente DC · PV1",
               "type": "timeseries",
               "datasource": {
                 "type": "prometheus",
@@ -2759,7 +4715,7 @@ data:
               },
               "gridPos": {
                 "x": 16,
-                "y": 77,
+                "y": 75,
                 "w": 8,
                 "h": 8
               },
@@ -2773,16 +4729,6 @@ data:
                   "expr": "deye_pv1_current_amperes{job=\"deye-exporter\"}",
                   "range": true,
                   "legendFormat": "PV1"
-                },
-                {
-                  "refId": "B",
-                  "datasource": {
-                    "type": "prometheus",
-                    "uid": "prometheus"
-                  },
-                  "expr": "deye_pv2_current_amperes{job=\"deye-exporter\"}",
-                  "range": true,
-                  "legendFormat": "PV2"
                 }
               ],
               "fieldConfig": {
@@ -2844,31 +4790,6 @@ data:
                         }
                       }
                     ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "PV2"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "mode": "fixed",
-                          "fixedColor": "#B19AFA"
-                        }
-                      },
-                      {
-                        "id": "custom.lineStyle",
-                        "value": {
-                          "fill": "dash",
-                          "dash": [
-                            7,
-                            5
-                          ]
-                        }
-                      }
-                    ]
                   }
                 ]
               },
@@ -2888,7 +4809,8 @@ data:
                 }
               }
             }
-          ]
+          ],
+          "description": "Os oito módulos estão ligados à PV1."
         },
         {
           "id": 23,
@@ -2897,7 +4819,7 @@ data:
           "collapsed": true,
           "gridPos": {
             "x": 0,
-            "y": 77,
+            "y": 75,
             "w": 24,
             "h": 1
           },
@@ -2912,7 +4834,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 78,
+                "y": 76,
                 "w": 8,
                 "h": 4
               },
@@ -2990,7 +4912,7 @@ data:
               },
               "gridPos": {
                 "x": 8,
-                "y": 78,
+                "y": 76,
                 "w": 8,
                 "h": 4
               },
@@ -3073,7 +4995,7 @@ data:
               },
               "gridPos": {
                 "x": 16,
-                "y": 78,
+                "y": 76,
                 "w": 8,
                 "h": 4
               },
@@ -3156,7 +5078,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 82,
+                "y": 80,
                 "w": 12,
                 "h": 8
               },
@@ -3245,7 +5167,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 82,
+                "y": 80,
                 "w": 12,
                 "h": 8
               },
@@ -3348,7 +5270,7 @@ data:
           "collapsed": true,
           "gridPos": {
             "x": 0,
-            "y": 78,
+            "y": 76,
             "w": 24,
             "h": 1
           },
@@ -3363,7 +5285,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 79,
+                "y": 77,
                 "w": 6,
                 "h": 4
               },
@@ -3431,7 +5353,7 @@ data:
               },
               "gridPos": {
                 "x": 6,
-                "y": 79,
+                "y": 77,
                 "w": 6,
                 "h": 4
               },
@@ -3498,7 +5420,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 79,
+                "y": 77,
                 "w": 6,
                 "h": 4
               },
@@ -3566,7 +5488,7 @@ data:
               },
               "gridPos": {
                 "x": 18,
-                "y": 79,
+                "y": 77,
                 "w": 6,
                 "h": 4
               },
@@ -3650,7 +5572,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 83,
+                "y": 81,
                 "w": 24,
                 "h": 9
               },
@@ -3755,7 +5677,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 92,
+                "y": 90,
                 "w": 12,
                 "h": 8
               },
@@ -3860,7 +5782,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 92,
+                "y": 90,
                 "w": 12,
                 "h": 8
               },
@@ -3964,7 +5886,7 @@ data:
           "collapsed": true,
           "gridPos": {
             "x": 0,
-            "y": 79,
+            "y": 77,
             "w": 24,
             "h": 1
           },
@@ -3979,7 +5901,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 80,
+                "y": 78,
                 "w": 6,
                 "h": 4
               },
@@ -4046,7 +5968,7 @@ data:
               },
               "gridPos": {
                 "x": 6,
-                "y": 80,
+                "y": 78,
                 "w": 6,
                 "h": 4
               },
@@ -4113,7 +6035,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 80,
+                "y": 78,
                 "w": 6,
                 "h": 4
               },
@@ -4181,7 +6103,7 @@ data:
               },
               "gridPos": {
                 "x": 18,
-                "y": 80,
+                "y": 78,
                 "w": 6,
                 "h": 4
               },
@@ -4265,7 +6187,7 @@ data:
               },
               "gridPos": {
                 "x": 0,
-                "y": 84,
+                "y": 82,
                 "w": 12,
                 "h": 10
               },
@@ -4322,7 +6244,7 @@ data:
               },
               "gridPos": {
                 "x": 12,
-                "y": 84,
+                "y": 82,
                 "w": 12,
                 "h": 10
               },
