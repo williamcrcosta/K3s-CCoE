@@ -206,3 +206,12 @@ infra/logging/storageclass-longhorn-single.yaml  # SC 1 réplica
 infra/logging/service-alloy-syslog.yaml          # NodePort 30514/UDP
 infra/monitoring-dashboards/grafana-datasource-loki.yaml
 ```
+
+## Painel pfSense FW01
+
+O [dashboard no Grafana](https://grafana.wccosta.com.br/d/pfsense-fw01/pfsense-fw01) usa Loki para os eventos e Prometheus para a VM 700 do nó pve. Período inicial de seis horas e atualização a cada minuto. O ConfigMap está em `infra/monitoring-dashboards/grafana-dashboard-pfsense-fw01.yaml`.
+
+- Os cartões contam mensagens de filterlog após os filtros do Alloy. Permissões iguais a zero significam que nenhum evento pass foi registrado entre as mensagens recebidas. Sem filterlog no intervalo, os cartões indicam ausência de dados.
+- As séries de ações e interfaces usam janelas móveis de cinco minutos. O ranking de regras usa a quarta coluna do formato CSV do filterlog (tracker). A quinta identifica a interface.
+- O Proxmox informa os sentidos de tráfego de tap700i0 e tap700i1. Confirme a associação com WAN e LAN pelas atribuições de interfaces e MACs antes de renomear. Somar as interfaces pode contar tráfego encaminhado duas vezes.
+- Estado da VM e idade do backup vêm do hipervisor. Para investigar lacunas, compare o histórico da VM, a coleta no cockpit Proxmox e as mensagens syslog. A VM ligada não confirma conectividade externa.

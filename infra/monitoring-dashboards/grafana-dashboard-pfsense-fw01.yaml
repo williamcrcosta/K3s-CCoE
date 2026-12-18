@@ -1,0 +1,1697 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-pfsense-fw01
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  pfsense-fw01.json: |-
+    {
+      "uid": "pfsense-fw01",
+      "title": "pfSense FW01",
+      "version": 1,
+      "schemaVersion": 39,
+      "tags": [
+        "pfsense",
+        "firewall",
+        "proxmox",
+        "loki"
+      ],
+      "timezone": "browser",
+      "time": {
+        "from": "now-6h",
+        "to": "now"
+      },
+      "templating": {
+        "list": []
+      },
+      "description": "VM 700 no Proxmox e eventos recebidos pelo Alloy. O volume de logs depende das regras de registro e dos filtros de coleta.",
+      "links": [
+        {
+          "type": "link",
+          "title": "Proxmox VE",
+          "url": "/d/proxmox-ve-cockpit-noc-v2/proxmox-ve-c2b7-cockpit-noc-v2",
+          "keepTime": true,
+          "includeVars": false,
+          "targetBlank": false,
+          "icon": "dashboard"
+        }
+      ],
+      "panels": [
+        {
+          "type": "row",
+          "id": 100,
+          "title": "01   /   pfSense FW01    ·    Proxmox  /  VM 700",
+          "collapsed": false,
+          "panels": [],
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 1,
+          "title": "Estado da VM",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "pve_vm_status{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parada",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ligada",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Estado no hipervisor. Não testa o acesso à internet.",
+          "gridPos": {
+            "x": 0,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 2,
+          "title": "Tempo ligado",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "pve_vm_uptime_seconds{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "dtdurations",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#35C4DE"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 4,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 3,
+          "title": "CPU",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * pve_vm_cpu_usage{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 1,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "#37C999"
+                  },
+                  {
+                    "value": 75,
+                    "color": "#F2B34B"
+                  },
+                  {
+                    "value": 90,
+                    "color": "#F47677"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 8,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 4,
+          "title": "RAM · Proxmox",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * pve_vm_memory_used_bytes{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"} / (pve_vm_memory_max_bytes{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"} > 0)",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 1,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "#37C999"
+                  },
+                  {
+                    "value": 80,
+                    "color": "#F2B34B"
+                  },
+                  {
+                    "value": 90,
+                    "color": "#F47677"
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 5,
+          "title": "Último backup",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "time() - pve_vm_last_backup_timestamp{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}",
+              "legendFormat": "Valor",
+              "instant": true,
+              "range": false,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "dtdurations",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#529CF4"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Tempo desde o último backup informado pelo Proxmox.",
+          "gridPos": {
+            "x": 16,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "id": 6,
+          "title": "Syslog · 15 min",
+          "type": "stat",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "refId": "A",
+              "expr": "sum(count_over_time({job=\"pfsense\"} [15m]))",
+              "legendFormat": "Valor",
+              "editorMode": "code",
+              "queryType": "instant"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#35C4DE"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Mensagens recebidas de todos os aplicativos. Silêncio não comprova indisponibilidade.",
+          "gridPos": {
+            "x": 20,
+            "y": 1,
+            "w": 4,
+            "h": 4
+          }
+        },
+        {
+          "type": "row",
+          "id": 101,
+          "title": "02   /   Firewall    ·    eventos registrados",
+          "collapsed": false,
+          "panels": [],
+          "gridPos": {
+            "x": 0,
+            "y": 5,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 7,
+          "title": "Registros · período",
+          "type": "stat",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "refId": "A",
+              "expr": "sum(count_over_time({job=\"pfsense\",app=\"filterlog\"} [$__range]))",
+              "legendFormat": "Valor",
+              "editorMode": "code",
+              "queryType": "instant"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#529CF4"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Somente eventos registrados e recebidos após os filtros do Alloy. Sem amostras de filterlog, o painel não presume zero.",
+          "gridPos": {
+            "x": 0,
+            "y": 6,
+            "w": 8,
+            "h": 4
+          }
+        },
+        {
+          "id": 8,
+          "title": "Bloqueios · período",
+          "type": "stat",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "refId": "A",
+              "expr": "sum(count_over_time({job=\"pfsense\",app=\"filterlog\"} |= \",block,\" [$__range])) or (0 * sum(count_over_time({job=\"pfsense\",app=\"filterlog\"} [$__range])))",
+              "legendFormat": "Valor",
+              "editorMode": "code",
+              "queryType": "instant"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#F47677"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Somente eventos registrados e recebidos após os filtros do Alloy. Sem amostras de filterlog, o painel não presume zero.",
+          "gridPos": {
+            "x": 8,
+            "y": 6,
+            "w": 8,
+            "h": 4
+          }
+        },
+        {
+          "id": 9,
+          "title": "Permissões · período",
+          "type": "stat",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "refId": "A",
+              "expr": "sum(count_over_time({job=\"pfsense\",app=\"filterlog\"} |= \",pass,\" [$__range])) or (0 * sum(count_over_time({job=\"pfsense\",app=\"filterlog\"} [$__range])))",
+              "legendFormat": "Valor",
+              "editorMode": "code",
+              "queryType": "instant"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "Sem dados",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#37C999"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Somente eventos registrados e recebidos após os filtros do Alloy. Sem amostras de filterlog, o painel não presume zero.",
+          "gridPos": {
+            "x": 16,
+            "y": 6,
+            "w": 8,
+            "h": 4
+          }
+        },
+        {
+          "id": 10,
+          "title": "Ações · janela de 5 min",
+          "type": "timeseries",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "refId": "A",
+              "expr": "sum(count_over_time({job=\"pfsense\",app=\"filterlog\"} |= \",block,\" [5m])) or (0 * sum(count_over_time({job=\"pfsense\",app=\"filterlog\"} [5m])))",
+              "legendFormat": "Bloqueio",
+              "editorMode": "code",
+              "queryType": "range"
+            },
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "refId": "B",
+              "expr": "sum(count_over_time({job=\"pfsense\",app=\"filterlog\"} |= \",pass,\" [5m])) or (0 * sum(count_over_time({job=\"pfsense\",app=\"filterlog\"} [5m])))",
+              "legendFormat": "Permissão",
+              "editorMode": "code",
+              "queryType": "range"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Bloqueio"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#F47677"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Permissão"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#37C999"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "description": "Somente eventos registrados e recebidos após os filtros do Alloy. Sem amostras de filterlog, o painel não presume zero.",
+          "gridPos": {
+            "x": 0,
+            "y": 10,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 11,
+          "title": "Eventos por interface · 5 min",
+          "type": "timeseries",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "refId": "A",
+              "expr": "sum by (iface)(count_over_time({job=\"pfsense\",app=\"filterlog\"} | regexp `^[^,]*,[^,]*,[^,]*,[^,]*,(?P<iface>[^,]+),` | iface!=\"\" [5m]))",
+              "legendFormat": "{{iface}}",
+              "editorMode": "code",
+              "queryType": "range"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "description": "Somente eventos registrados e recebidos após os filtros do Alloy. Sem amostras de filterlog, o painel não presume zero.",
+          "gridPos": {
+            "x": 12,
+            "y": 10,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 12,
+          "title": "Regras mais registradas · ID de rastreamento",
+          "type": "bargauge",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "refId": "A",
+              "expr": "topk(6, sum by (tracker)(count_over_time({job=\"pfsense\",app=\"filterlog\"} | regexp `^[^,]*,[^,]*,[^,]*,(?P<tracker>[^,]+),` | tracker!=\"\" [$__range])))",
+              "legendFormat": "{{tracker}}",
+              "editorMode": "code",
+              "queryType": "instant"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A58AFF"
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "horizontal",
+            "displayMode": "basic",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Somente eventos registrados e recebidos após os filtros do Alloy. Sem amostras de filterlog, o painel não presume zero.",
+          "gridPos": {
+            "x": 0,
+            "y": 18,
+            "w": 12,
+            "h": 7
+          }
+        },
+        {
+          "id": 13,
+          "title": "Mensagens por aplicativo · período",
+          "type": "bargauge",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "refId": "A",
+              "expr": "topk(6, sum by (app)(count_over_time({job=\"pfsense\"} [$__range])))",
+              "legendFormat": "{{app}}",
+              "editorMode": "code",
+              "queryType": "instant"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "—",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#35C4DE"
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "horizontal",
+            "displayMode": "basic",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Somente eventos registrados e recebidos após os filtros do Alloy. Sem amostras de filterlog, o painel não presume zero.",
+          "gridPos": {
+            "x": 12,
+            "y": 18,
+            "w": 12,
+            "h": 7
+          }
+        },
+        {
+          "type": "row",
+          "id": 102,
+          "title": "03   /   Rede    ·    interfaces virtuais do Proxmox",
+          "collapsed": false,
+          "panels": [],
+          "gridPos": {
+            "x": 0,
+            "y": 25,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 14,
+          "title": "Entrada · média de 5 min",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "8 * rate(pve_vm_nic_in_bytes_total{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}[5m])",
+              "legendFormat": "{{interface}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bps",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "table",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            }
+          },
+          "description": "Sentido informado pelo Proxmox. O tráfego encaminhado pode passar pelas duas interfaces.",
+          "gridPos": {
+            "x": 0,
+            "y": 26,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "id": 15,
+          "title": "Saída · média de 5 min",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "8 * rate(pve_vm_nic_out_bytes_total{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}[5m])",
+              "legendFormat": "{{interface}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bps",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "table",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            }
+          },
+          "description": "Sentido informado pelo Proxmox. O tráfego encaminhado pode passar pelas duas interfaces.",
+          "gridPos": {
+            "x": 12,
+            "y": 26,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "id": 16,
+          "title": "Entrada · volume por hora móvel",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "increase(pve_vm_nic_in_bytes_total{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}[1h])",
+              "legendFormat": "{{interface}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 35,
+            "w": 12,
+            "h": 7
+          }
+        },
+        {
+          "id": 17,
+          "title": "Saída · volume por hora móvel",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "increase(pve_vm_nic_out_bytes_total{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}[1h])",
+              "legendFormat": "{{interface}}",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 35,
+            "w": 12,
+            "h": 7
+          }
+        },
+        {
+          "type": "row",
+          "id": 103,
+          "title": "04   /   Recursos da VM",
+          "collapsed": false,
+          "panels": [],
+          "gridPos": {
+            "x": 0,
+            "y": 42,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 18,
+          "title": "CPU · 2 vCPUs",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * pve_vm_cpu_usage{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}",
+              "legendFormat": "Atual",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "100 * pve_vm_cpu_usage{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"} offset 1d",
+              "legendFormat": "Há 24 h",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              },
+              "max": 100
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Atual"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Há 24 h"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "table",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            }
+          },
+          "description": "Linha tracejada no mesmo horário do dia anterior. Intervalos sem coleta ficam em branco.",
+          "gridPos": {
+            "x": 0,
+            "y": 43,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "id": 19,
+          "title": "RAM · percentual alocado em uso",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "100 * pve_vm_memory_used_bytes{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"} / (pve_vm_memory_max_bytes{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"} > 0)",
+              "legendFormat": "Atual",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "100 * pve_vm_memory_used_bytes{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"} offset 1d / (pve_vm_memory_max_bytes{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"} offset 1d > 0)",
+              "legendFormat": "Há 24 h",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              },
+              "max": 100
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Atual"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Há 24 h"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "table",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            }
+          },
+          "description": "Linha tracejada no mesmo horário do dia anterior. Intervalos sem coleta ficam em branco.",
+          "gridPos": {
+            "x": 12,
+            "y": 43,
+            "w": 12,
+            "h": 9
+          }
+        },
+        {
+          "id": 20,
+          "title": "Disco · transferência",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "rate(pve_vm_disk_read_bytes_total{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}[5m])",
+              "legendFormat": "Leitura",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "rate(pve_vm_disk_write_bytes_total{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}[5m])",
+              "legendFormat": "Gravação",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Leitura"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Gravação"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 52,
+            "w": 12,
+            "h": 7
+          }
+        },
+        {
+          "id": 21,
+          "title": "Memória reportada pelo hipervisor",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "pve_vm_memory_used_bytes{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}",
+              "legendFormat": "Em uso",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "B",
+              "expr": "pve_vm_memory_max_bytes{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}",
+              "legendFormat": "Alocada",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "gradientMode": "opacity",
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "axisPlacement": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Em uso"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35C4DE"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Alocada"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AFF"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list",
+              "calcs": []
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 52,
+            "w": 12,
+            "h": 7
+          }
+        },
+        {
+          "id": 22,
+          "title": "Histórico da VM",
+          "type": "state-timeline",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "A",
+              "expr": "pve_vm_status{job=\"proxmox-pve\",node=\"pve\",vmid=\"700\"}",
+              "legendFormat": "VM 700",
+              "instant": false,
+              "range": true,
+              "editorMode": "code"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "—",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "fillOpacity": 90,
+                "lineWidth": 0,
+                "spanNulls": false
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Parada",
+                      "color": "#F47677",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Ligada",
+                      "color": "#37C999",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "mergeValues": true,
+            "showValue": "never",
+            "rowHeight": 0.8,
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "description": "A ausência de coleta do Proxmox gera lacunas.",
+          "gridPos": {
+            "x": 0,
+            "y": 59,
+            "w": 24,
+            "h": 4
+          }
+        }
+      ],
+      "graphTooltip": 1,
+      "refresh": "1m"
+    }

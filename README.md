@@ -247,6 +247,7 @@ Local: `infra/monitoring-dashboards/`
 | Dashboard | ConfigMap | UID | Origem |
 |---|---|---|---|
 | Proxmox PVE Exporter | `grafana-dashboard-proxmox-pve-exporter` | — | Customizado |
+| [pfSense FW01](https://grafana.wccosta.com.br/d/pfsense-fw01/pfsense-fw01) | `grafana-dashboard-pfsense-fw01` | `pfsense-fw01` | [Loki e Proxmox](docs/logstack.md#painel-pfsense-fw01) |
 | Node Exporter Full | `grafana-dashboard-node-exporter` | `node-exporter` | Grafana.com ID 1860 |
 | PostgreSQL - rke2-pgdb | `grafana-dashboard-postgresql-rke2-pgdb` | `postgresql-rke2-pgdb` | Customizado para a VM |
 | Windows Server Status | `grafana-dashboard-windows-server-status` | `windows-server-status` | [PC e servidor](docs/observability/windows.md) · base Grafana.com 16523 |
